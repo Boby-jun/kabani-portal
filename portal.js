@@ -136,6 +136,12 @@ function tripId() {
   if (p && DB.trips[p]) return p;
   return DB.ids[0] || null;
 }
+/* Languages Rafael ticks per trip (trip.languages holds names). English is always offered; the portal can show
+   a trip in a language only if its own wording exists, which is French and Spanish for now. */
+var LANG_CODES = { French: 'fr', Spanish: 'es' };
+function tripLangCodes(trip) {
+  var out = ['en']; (trip.languages || []).forEach(function (n) { var c = LANG_CODES[n]; if (c && out.indexOf(c) < 0) out.push(c); }); return out;
+}
 /* A trip can carry its own translations in trip.i18n.fr / trip.i18n.es (same shape as the trip, only the text
    fields that differ). The client page shows them when the visitor chose that language; anything missing
    stays as written. The admin always works on the original English text. */
