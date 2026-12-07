@@ -1,12 +1,13 @@
 # Keeps the portal's database from being paused for inactivity (Supabase free plan pauses
-# projects that see no activity for about 7 days). Every 3 days this calls a tiny database
-# function that only returns the current time. It reads no data and uses only the public key
-# that is already in config.js. If it ever fails, GitHub emails the repository owner.
+# projects that see no activity for about 7 days). Every day this calls a tiny database
+# function that writes the current time into a one-row table (public.heartbeat) and returns
+# it. It reads no client data and uses only the public key that is already in config.js.
+# If it ever fails, GitHub emails the repository owner.
 name: Keep the portal database awake
 
 on:
   schedule:
-    - cron: '17 6 */3 * *'
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 permissions:
