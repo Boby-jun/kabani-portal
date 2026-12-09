@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209p">
+  <link rel="stylesheet" href="portal.css?v=20261209t">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -74,6 +74,8 @@
     var LANG_INTL = ['English', 'French', 'Spanish', 'Italian', 'German', 'Portuguese'];
     var LANG_LOCAL = [['Swahili', 'Kenya, Tanzania, Uganda'], ['Kinyarwanda', 'Rwanda'], ['Kirundi', 'Burundi'], ['Luganda', 'Uganda'], ['Runyankole', 'Uganda'], ['Maa (Maasai)', 'Kenya, Tanzania'], ['Kikuyu', 'Kenya'], ['Emakhuwa', 'Mozambique'], ['Xichangana', 'Mozambique'], ['Amharic', 'Ethiopia'], ['Oromo', 'Ethiopia'], ['Setswana', 'Botswana'], ['Oshiwambo', 'Namibia'], ['Afrikaans', 'South Africa, Namibia'], ['isiZulu', 'South Africa']];
     var LANGS = LANG_INTL.concat(LANG_LOCAL.map(function (l) { return l[0]; }));
+    /* country dialling codes: [name, '+code']; the countries Rafael works with (PLACES) are listed first in the picker */
+    var DIAL = 'Afghanistan|93;Albania|355;Algeria|213;American Samoa|1684;Andorra|376;Angola|244;Anguilla|1264;Antigua and Barbuda|1268;Argentina|54;Armenia|374;Aruba|297;Australia|61;Austria|43;Azerbaijan|994;Bahamas|1242;Bahrain|973;Bangladesh|880;Barbados|1246;Belarus|375;Belgium|32;Belize|501;Benin|229;Bermuda|1441;Bhutan|975;Bolivia|591;Bosnia and Herzegovina|387;Botswana|267;Brazil|55;British Virgin Islands|1284;Brunei|673;Bulgaria|359;Burkina Faso|226;Burundi|257;Cambodia|855;Cameroon|237;Canada|1;Cape Verde|238;Cayman Islands|1345;Central African Republic|236;Chad|235;Chile|56;China|86;Colombia|57;Comoros|269;Congo (Brazzaville)|242;Congo (DR)|243;Cook Islands|682;Costa Rica|506;Côte d\'Ivoire|225;Croatia|385;Cuba|53;Curaçao|599;Cyprus|357;Czechia|420;Denmark|45;Djibouti|253;Dominica|1767;Dominican Republic|1809;Ecuador|593;Egypt|20;El Salvador|503;Equatorial Guinea|240;Eritrea|291;Estonia|372;Eswatini|268;Ethiopia|251;Falkland Islands|500;Faroe Islands|298;Fiji|679;Finland|358;France|33;French Guiana|594;French Polynesia|689;Gabon|241;Gambia|220;Georgia|995;Germany|49;Ghana|233;Gibraltar|350;Greece|30;Greenland|299;Grenada|1473;Guadeloupe|590;Guam|1671;Guatemala|502;Guernsey|44;Guinea|224;Guinea-Bissau|245;Guyana|592;Haiti|509;Honduras|504;Hong Kong|852;Hungary|36;Iceland|354;India|91;Indonesia|62;Iran|98;Iraq|964;Ireland|353;Isle of Man|44;Israel|972;Italy|39;Jamaica|1876;Japan|81;Jersey|44;Jordan|962;Kazakhstan|7;Kenya|254;Kiribati|686;Kosovo|383;Kuwait|965;Kyrgyzstan|996;Laos|856;Latvia|371;Lebanon|961;Lesotho|266;Liberia|231;Libya|218;Liechtenstein|423;Lithuania|370;Luxembourg|352;Macao|853;Madagascar|261;Malawi|265;Malaysia|60;Maldives|960;Mali|223;Malta|356;Marshall Islands|692;Martinique|596;Mauritania|222;Mauritius|230;Mayotte|262;Mexico|52;Micronesia|691;Moldova|373;Monaco|377;Mongolia|976;Montenegro|382;Montserrat|1664;Morocco|212;Mozambique|258;Myanmar|95;Namibia|264;Nauru|674;Nepal|977;Netherlands|31;New Caledonia|687;New Zealand|64;Nicaragua|505;Niger|227;Nigeria|234;Niue|683;North Korea|850;North Macedonia|389;Northern Mariana Islands|1670;Norway|47;Oman|968;Pakistan|92;Palau|680;Palestine|970;Panama|507;Papua New Guinea|675;Paraguay|595;Peru|51;Philippines|63;Poland|48;Portugal|351;Puerto Rico|1787;Qatar|974;Réunion|262;Romania|40;Russia|7;Rwanda|250;Saint Helena|290;Saint Kitts and Nevis|1869;Saint Lucia|1758;Saint Pierre and Miquelon|508;Saint Vincent and the Grenadines|1784;Samoa|685;San Marino|378;São Tomé and Príncipe|239;Saudi Arabia|966;Senegal|221;Serbia|381;Seychelles|248;Sierra Leone|232;Singapore|65;Sint Maarten|1721;Slovakia|421;Slovenia|386;Solomon Islands|677;Somalia|252;South Africa|27;South Korea|82;South Sudan|211;Spain|34;Sri Lanka|94;Sudan|249;Suriname|597;Sweden|46;Switzerland|41;Syria|963;Taiwan|886;Tajikistan|992;Tanzania|255;Thailand|66;Timor-Leste|670;Togo|228;Tokelau|690;Tonga|676;Trinidad and Tobago|1868;Tunisia|216;Türkiye|90;Turkmenistan|993;Turks and Caicos Islands|1649;Tuvalu|688;Uganda|256;Ukraine|380;United Arab Emirates|971;United Kingdom|44;United States|1;Uruguay|598;US Virgin Islands|1340;Uzbekistan|998;Vanuatu|678;Vatican City|379;Venezuela|58;Vietnam|84;Wallis and Futuna|681;Yemen|967;Zambia|260;Zimbabwe|263'.split(';').map(function (s) { var a = s.split('|'); return [a[0], '+' + a[1]]; });
     var TIERS = ['Budget', 'Mid-range', 'Luxury', 'Ultra-luxury'];
     var MEALS = ['Room only', 'Bed and breakfast', 'Half board', 'Full board', 'All inclusive'];
     var HBASIS = ['per room per night', 'per person per night'];
@@ -81,6 +83,7 @@
     var FBASIS = ['per person per day', 'per person', 'per vehicle per day', 'per vehicle', 'per group'];
     var KINDS = {
       guide: { title: 'Guides', one: 'guide', add: 'Add a guide', blank: 'New guide', hint: 'Keep only what you need: a name, where they are based, what they offer, their rates and the contract dates. Passport numbers, bank details and health information do not belong here.' },
+      operator: { title: 'Operators', one: 'operator', add: 'Add an operator', blank: 'New operator', hint: 'A tour company you work with. Note who your contact is, whether they use their own cars and guides or outsource them, and what they charge per day.' },
       hotel: { title: 'Hotels', one: 'hotel', add: 'Add a hotel', blank: 'New hotel', hint: 'Write the price you were quoted for each season, and where you read it. Hotels change their prices every year.' },
       parkfee: { title: 'Park fees', one: 'park fee', add: 'Add a park fee', blank: 'New park fee', hint: 'Fees change often. Always write where you read the price and the date you checked it.' }
     };
@@ -105,8 +108,32 @@
     function anyDirty() { return Object.keys(dirty).length + Object.keys(removed).length > 0; }
     function usedBy(g) { return Object.keys(FIN.costs).filter(function (k) { return FIN.costs[k].supplierId === g.id; }).length; }
     function num(v) { return v === '' || v == null ? '' : +v; }
+    function hasV(v) { return v !== '' && v != null; }
+    function norm(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+    function waText(c) { c = c || {}; return c.whatsapp ? ((c.cc ? c.cc + ' ' : '') + c.whatsapp) : ''; }
+    function contactPairs(r) { var c = r.contact || {}; return [['Point of contact', [c.name, c.role].filter(Boolean).join(' · ')], ['WhatsApp', waText(c)], ['Email', c.email]]; }
+    function dialOpt(n, c, on) { return '<button type="button" class="dial-o' + (on ? ' on' : '') + '" role="option" aria-selected="' + on + '" data-dial-opt data-name="' + esc(n) + '" data-code="' + esc(c) + '" data-s="' + esc(norm(n)) + '"><span>' + esc(n) + '</span><b>' + esc(c) + '</b></button>'; }
+    function dialPicker(r) {
+      var c = r.contact || {}, work = PLACES.map(function (p) { return p[0]; });
+      var top = DIAL.filter(function (d) { return work.indexOf(d[0]) >= 0; }).sort(function (a, b) { return work.indexOf(a[0]) - work.indexOf(b[0]); });
+      var rest = DIAL.filter(function (d) { return work.indexOf(d[0]) < 0; });
+      var on = function (d) { return c.cc === d[1] && (!c.ccn || c.ccn === d[0]); };
+      return '<div class="dial"><button type="button" class="dial-btn" data-dial-btn aria-haspopup="listbox" aria-expanded="false" aria-label="Country code"><span data-dial-t>' + esc(c.cc || 'Code') + '</span><i class="db-chev" aria-hidden="true"></i></button>' +
+        '<div class="dial-pop" hidden><div class="dial-s"><input type="search" data-dial-q placeholder="Country or code, e.g. +41" autocomplete="off" aria-label="Search a country or a code"></div>' +
+        '<div class="dial-list" role="listbox"><div class="ms-g dial-g">Countries you work with</div>' + top.map(function (d) { return dialOpt(d[0], d[1], on(d)); }).join('') +
+        '<div class="ms-g dial-g">All other countries</div>' + rest.map(function (d) { return dialOpt(d[0], d[1], on(d)); }).join('') + '<p class="dial-none" hidden>No country matches.</p></div></div></div>';
+    }
+    function contactFields(x, r) {
+      var c = r.contact || {};
+      return '<p class="ms-l" style="margin:10px 0 8px">Point of contact</p><div class="form-grid">' + inp(x, 'ct_name', 'Contact name', c.name) + inp(x, 'ct_role', 'Role in the company', c.role) + '</div>' +
+        '<div class="form-grid"><div class="field"><label for="' + x + 'ct_whatsapp">WhatsApp</label><div class="wa-row">' + dialPicker(r) + '<input id="' + x + 'ct_whatsapp" data-k="ct_whatsapp" type="tel" inputmode="tel" autocomplete="off" placeholder="712 345 678" value="' + esc(c.whatsapp) + '"></div></div>' +
+        inp(x, 'ct_email', 'Email', c.email, ' type="email" inputmode="email" autocapitalize="none"') + '</div>';
+    }
+    function curUE(x, r) { var v = (r.rate || {}).cur || 'USD', l = ['USD', 'EUR']; if (v && l.indexOf(v) < 0) l.push(v); return '<div class="field"><label for="' + x + 'cur">Currency they charge in</label><select id="' + x + 'cur" data-k="rate_cur">' + l.map(function (c) { return '<option' + (c === v ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>'; }
+    function numF(x, k, label, v) { return '<div class="field"><label for="' + x + k + '">' + label + '</label><input id="' + x + k + '" data-k="rate_' + k + '" type="number" min="0" step="any" inputmode="decimal" value="' + esc(v) + '"></div>'; }
     function rateText(r, unit) {
-      var x = r.rate || {}; if (r.category === 'guide') { var has = function (v) { return v !== '' && v != null; }; if (!has(x.day) && !has(x.ext) && !has(x.car)) return ''; return (x.cur || 'USD') + ' ' + (has(x.day) ? x.day + ' / day' : '') + (has(x.ext) ? (has(x.day) ? ' · ' : '') + 'external ' + x.ext : '') + (has(x.car) ? ' · car ' + x.car : ''); }
+      var x = r.rate || {}; if (r.category === 'operator') { var o = []; if (hasV(x.guide)) o.push('guide ' + x.guide + ' / day'); if (hasV(x.car)) o.push('car ' + x.car + ' / day'); return o.length ? (x.cur || 'USD') + ' ' + o.join(' · ') : ''; }
+      if (r.category === 'guide') { var has = function (v) { return v !== '' && v != null; }; if (!has(x.day) && !has(x.ext) && !has(x.car)) return ''; return (x.cur || 'USD') + ' ' + (has(x.day) ? x.day + ' / day' : '') + (has(x.ext) ? (has(x.day) ? ' · ' : '') + 'external ' + x.ext : '') + (has(x.car) ? ' · car ' + x.car : ''); }
       var lo = num(x.low), hi = num(x.high); if (lo === '' && hi === '') return '';
       return (x.cur || 'USD') + ' ' + (lo !== '' && hi !== '' && lo !== hi ? lo + '–' + hi : (lo !== '' ? lo : hi)) + ' ' + unit;
     }
@@ -143,6 +170,7 @@
     /* ---------- one line, read view, edit form ---------- */
     function subline(r) {
       if (r.category === 'guide') { var city = String(r.base || '').split(',')[0].trim(), cs = countriesOf(r); return [city ? 'Based in ' + city : '', cs.length ? 'covers ' + cs.join(', ') : ''].filter(Boolean).join(' · '); }
+      if (r.category === 'operator') { var oc = String(r.base || '').split(',')[0].trim(), ocs = countriesOf(r); return [oc ? 'Based in ' + oc : '', ocs.length ? 'operates in ' + ocs.join(', ') : ''].filter(Boolean).join(' · '); }
       if (r.category === 'hotel') return [r.location, r.country, r.tier].filter(Boolean).join(' · ');
       return [r.country, r.type].filter(Boolean).join(' · ');
     }
@@ -150,9 +178,10 @@
     function detail(r) {
       var x = r.rate || {}, lo = num(x.low), hi = num(x.high), cur = x.cur || 'USD';
       var low = lo === '' ? '' : cur + ' ' + lo, high = hi === '' ? '' : cur + ' ' + hi;
-      if (r.category === 'guide') { var c = r.contract || {}; return dl([['Based in', r.base], ['Countries they cover', countriesOf(r)], ['What they offer', r.offers || []], ['Languages', r.languages || []], ['Currency', (r.rate || {}).cur || 'USD'], ['Daily rate (drives the car himself)', money1(r, 'day')], ['Daily external rate (another driver needed)', money1(r, 'ext')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[c.status || 'none']], ['Signed on', dstr(c.signed)], ['Ends on', dstr(c.expires)], ['Notes', r.notes]]) + (usedBy(r) ? '<p class="hint" style="margin:10px 0 0">Used in ' + usedBy(r) + (usedBy(r) === 1 ? ' cost' : ' costs') + ' on the Payments page.</p>' : ''); }
-      if (r.category === 'hotel') return dl([['Country', r.country], ['Location', r.location], ['Style', r.tier], ['Meals', r.meal], ['Price is', r.basis || 'per room per night'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]]);
-      return dl([['Country', r.country], ['Type', r.type], ['Price is', r.basis || 'per person'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]]);
+      if (r.category === 'operator') { var oc2 = r.contract || {}; return dl([['Based in', r.base], ['Countries they operate in', countriesOf(r)], ['What they offer', r.offers || []], ['Languages', r.languages || []], ['Cars', r.fleet], ['Guides', r.guide_src], ['Currency', cur], ['Guide rate per day', money1(r, 'guide')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[oc2.status || 'none']], ['Signed on', dstr(oc2.signed)], ['Ends on', dstr(oc2.expires)], ['Notes', r.notes]].concat(contactPairs(r))); }
+      if (r.category === 'guide') { var c = r.contract || {}; return dl([['Based in', r.base], ['Countries they cover', countriesOf(r)], ['What they offer', r.offers || []], ['Languages', r.languages || []], ['Currency', (r.rate || {}).cur || 'USD'], ['Daily rate (drives the car himself)', money1(r, 'day')], ['Daily external rate (another driver needed)', money1(r, 'ext')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[c.status || 'none']], ['Signed on', dstr(c.signed)], ['Ends on', dstr(c.expires)], ['Notes', r.notes]].concat(contactPairs(r))) + (usedBy(r) ? '<p class="hint" style="margin:10px 0 0">Used in ' + usedBy(r) + (usedBy(r) === 1 ? ' cost' : ' costs') + ' on the Payments page.</p>' : ''); }
+      if (r.category === 'hotel') return dl([['Country', r.country], ['Location', r.location], ['Style', r.tier], ['Meals', r.meal], ['Price is', r.basis || 'per room per night'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]].concat(contactPairs(r)));
+      return dl([['Country', r.country], ['Type', r.type], ['Price is', r.basis || 'per person'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]].concat(contactPairs(r)));
     }
     function rateFields(r, x) {
       var xx = r.rate || {};
@@ -162,26 +191,28 @@
     }
     function form(r) {
       var x = 'f' + r.id.replace(/[^a-z0-9]/gi, '');
-      if (r.category === 'guide') {
-        var c = r.contract || {}, st = c.status || 'none';
+      if (r.category === 'guide' || r.category === 'operator') {
+        var op = r.category === 'operator', c = r.contract || {}, st = c.status || 'none';
         function opt(v, l) { return '<option value="' + v + '"' + (st === v ? ' selected' : '') + '>' + l + '</option>'; }
-        return '<div class="form-grid">' + inp(x, 'name', 'Name', r.name) + '<div class="field"><label for="' + x + 'base">Based in</label><select id="' + x + 'base" data-k="base">' + baseOpts(r.base) + '</select></div></div>' +
-          msel('Countries they cover', 'data-cc', [{ items: PLACES.map(function (p) { return p[0]; }) }], countriesOf(r)) +
+        return '<div class="form-grid">' + inp(x, 'name', op ? 'Company name' : 'Name', r.name) + '<div class="field"><label for="' + x + 'base">Based in</label><select id="' + x + 'base" data-k="base">' + baseOpts(r.base) + '</select></div></div>' +
+          msel(op ? 'Countries they operate in' : 'Countries they cover', 'data-cc', [{ items: PLACES.map(function (p) { return p[0]; }) }], countriesOf(r)) +
           msel('What they offer', 'data-of', [{ items: OFFERS }], r.offers || []) +
           msel('Languages', 'data-lg', [{ label: 'International languages', items: LANG_INTL }, { label: 'Local languages', items: LANG_LOCAL }], r.languages || []) +
+          (op ? '<div class="form-grid">' + sel(x, 'fleet', 'Cars', ['Own fleet of cars', 'Outsourced cars'], r.fleet, 'Choose') + sel(x, 'guide_src', 'Guides', ['Own guides', 'Outsourced guides'], r.guide_src, 'Choose') + '</div>' : '') +
+          (op ? '<div class="form-grid">' + curUE(x, r) + '</div><div class="form-grid three">' + numF(x, 'guide', 'Guide rate per day', (r.rate || {}).guide) + numF(x, 'car', 'Car rate per day (up to 6 people)', (r.rate || {}).car) + '</div>' : 
           '<div class="form-grid"><div class="field"><label for="' + x + 'cur">Currency they charge in</label><select id="' + x + 'cur" data-k="rate_cur">' + ['USD', 'EUR'].concat(((r.rate || {}).cur && ['USD', 'EUR'].indexOf((r.rate || {}).cur) < 0) ? [(r.rate || {}).cur] : []).map(function (c) { return '<option' + (c === ((r.rate || {}).cur || 'USD') ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>' +
           '</div><div class="form-grid three">' +
           '<div class="field"><label for="' + x + 'day">Daily rate (drives the car himself)</label><input id="' + x + 'day" data-k="rate_day" type="number" min="0" step="any" inputmode="decimal" value="' + esc((r.rate || {}).day) + '"></div>' +
           '<div class="field"><label for="' + x + 'ext">Daily external rate (another driver needed)</label><input id="' + x + 'ext" data-k="rate_ext" type="number" min="0" step="any" inputmode="decimal" value="' + esc((r.rate || {}).ext) + '"></div>' +
-          '<div class="field"><label for="' + x + 'car">Car rate per day (up to 6 people)</label><input id="' + x + 'car" data-k="rate_car" type="number" min="0" step="any" inputmode="decimal" value="' + esc((r.rate || {}).car) + '"></div></div>' +
+          '<div class="field"><label for="' + x + 'car">Car rate per day (up to 6 people)</label><input id="' + x + 'car" data-k="rate_car" type="number" min="0" step="any" inputmode="decimal" value="' + esc((r.rate || {}).car) + '"></div></div>') +
           '<div class="form-grid three"><div class="field"><label for="' + x + 's">Contract</label><select id="' + x + 's" data-k="status">' + opt('none', 'No contract yet') + opt('sent', 'Sent, waiting for signature') + opt('signed', 'Signed') + '</select></div>' +
           '<div class="field"><label for="' + x + 'g">Signed on</label><input id="' + x + 'g" data-k="signed" type="date" value="' + esc(c.signed) + '"' + (st === 'signed' ? '' : ' disabled') + '></div>' +
           '<div class="field"><label for="' + x + 'e">Ends on</label><input id="' + x + 'e" data-k="expires" type="date" value="' + esc(c.expires) + '"' + (st === 'signed' ? '' : ' disabled') + '></div></div>' +
-          '<div class="field"><label for="' + x + 't">Notes</label><textarea id="' + x + 't" data-k="notes" rows="2" placeholder="Rates agreed, what the contract covers">' + esc(r.notes) + '</textarea></div>';
+          contactFields(x, r) + '<div class="field"><label for="' + x + 't">Notes</label><textarea id="' + x + 't" data-k="notes" rows="2" placeholder="Rates agreed, what the contract covers">' + esc(r.notes) + '</textarea></div>';
       }
       var ctry = sel(x, 'country', 'Country', PLACES.map(function (p) { return p[0]; }), r.country, 'Choose a country');
       var src = inp(x, 'source', 'Where you read the price', r.source, ' placeholder="Website, email, quote"') + '<div class="field"><label for="' + x + 'ch">Date checked</label><input id="' + x + 'ch" data-k="checked" type="date" value="' + esc(r.checked) + '"></div>';
-      var notes = '<div class="field"><label for="' + x + 't">Notes</label><textarea id="' + x + 't" data-k="notes" rows="2">' + esc(r.notes) + '</textarea></div>';
+      var notes = contactFields(x, r) + '<div class="field"><label for="' + x + 't">Notes</label><textarea id="' + x + 't" data-k="notes" rows="2">' + esc(r.notes) + '</textarea></div>';
       if (r.category === 'hotel') return '<div class="form-grid">' + inp(x, 'name', 'Hotel or lodge', r.name) + ctry + '</div><div class="form-grid">' + inp(x, 'location', 'Location', r.location, ' placeholder="Bwindi, Ngorongoro, Nairobi"') + sel(x, 'tier', 'Style', TIERS, r.tier, 'Choose') + '</div>' +
         '<div class="form-grid">' + sel(x, 'meal', 'Meals included', MEALS, r.meal, 'Choose') + sel(x, 'basis', 'The price is', HBASIS, r.basis || 'per room per night') + '</div>' + rateFields(r, x) + '<div class="form-grid">' + src + '</div>' + notes;
       return '<div class="form-grid">' + inp(x, 'name', 'Fee', r.name, ' placeholder="Gorilla permit, Bwindi"') + ctry + '</div><div class="form-grid">' + sel(x, 'type', 'Type', FTYPES, r.type, 'Choose') + sel(x, 'basis', 'The price is', FBASIS, r.basis || 'per person') + '</div>' + rateFields(r, x) + '<div class="form-grid">' + src + '</div>' + notes;
@@ -189,7 +220,7 @@
     function item(kind, r) {
       var k = key(kind, r.id), open = !!openItem[k], ed = !!editing[k], pid = 'p-' + r.id.replace(/[^a-z0-9]/gi, '');
       return '<div class="db-item' + (open ? ' open' : '') + '" data-kind="' + kind + '" data-id="' + esc(r.id) + '">' +
-        '<div class="db-row"><button type="button" class="db-toggle" data-toggle aria-expanded="' + open + '" aria-controls="' + pid + '"><span class="db-chev" aria-hidden="true"></span><span class="db-name"><b>' + esc(r.name || KINDS[kind].blank) + '</b><small>' + esc(subline(r)) + '</small><span class="db-sum">' + esc(rateText(r, unitOf(r))) + '</span></span></button>' + (kind === 'guide' ? '<span class="db-chip">' + contractChip(r) + '</span>' : '') +
+        '<div class="db-row"><button type="button" class="db-toggle" data-toggle aria-expanded="' + open + '" aria-controls="' + pid + '"><span class="db-chev" aria-hidden="true"></span><span class="db-name"><b>' + esc(r.name || KINDS[kind].blank) + '</b><small>' + esc(subline(r)) + '</small><span class="db-sum">' + esc(rateText(r, unitOf(r))) + '</span></span></button>' + ((kind === 'guide' || kind === 'operator') ? '<span class="db-chip">' + contractChip(r) + '</span>' : '') +
         (ed ? '' : '<button type="button" class="btn ghost small" data-edit aria-label="Edit ' + esc(r.name || KINDS[kind].blank) + '">Edit</button>') + '</div>' +
         '<div class="db-panel" id="' + pid + '"' + (open ? '' : ' hidden') + '>' + (ed ? form(r) + '<div class="row" style="margin-top:6px"><button type="button" class="btn green small" data-done>Done</button><button type="button" class="btn ghost small" data-rm>Remove</button></div>' : detail(r)) + '</div></div>';
     }
@@ -202,26 +233,61 @@
     }
     function render() {
       if (FIN.error) { $('db').innerHTML = '<p class="empty-note">' + esc(FIN.error) + '</p>'; return; }
-      var y = window.scrollY; $('db').innerHTML = ['guide', 'hotel', 'parkfee'].map(section).join(''); paintIcons($('db'));
+      var y = window.scrollY; $('db').innerHTML = ['guide', 'operator', 'hotel', 'parkfee'].map(section).join(''); paintIcons($('db'));
       [].forEach.call($('db').querySelectorAll('textarea'), function (t) { t.style.height = 'auto'; t.style.height = Math.max(70, t.scrollHeight + 2) + 'px'; });
       window.scrollTo(0, y);
     }
-    function refreshCur(el, r) { var s = el.querySelector('[data-k=rate_cur]'); if (!s) return; s.innerHTML = curOpts(r); r.rate = r.rate || { cur: 'USD', low: '', high: '' }; r.rate.cur = s.value; }
+    function refreshCur(el, r) { if (r.category === 'guide' || r.category === 'operator') return; var s = el.querySelector('[data-k=rate_cur]'); if (!s) return; s.innerHTML = curOpts(r); r.rate = r.rate || { cur: 'USD', low: '', high: '' }; r.rate.cur = s.value; }
     function refreshHead(el, r) { var b = el.querySelector('.db-name b'), s = el.querySelector('.db-name small'), m = el.querySelector('.db-sum'); b.textContent = r.name || KINDS[r.category].blank; s.textContent = subline(r); m.textContent = rateText(r, unitOf(r)); var chip = el.querySelector('.db-chip'); if (chip) chip.innerHTML = contractChip(r); }
 
     /* ---------- events ---------- */
     function closeMs(except) { [].forEach.call(document.querySelectorAll('.ms-btn[aria-expanded="true"]'), function (b) { if (b !== except) { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; } }); }
     document.addEventListener('click', function (e) { if (!e.target.closest('.ms')) closeMs(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.ms-btn[aria-expanded="true"]'); if (o) { closeMs(); o.focus(); } } });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target.hasAttribute && e.target.hasAttribute('data-dial-q')) { e.preventDefault(); var f1 = [].find.call(e.target.closest('.dial-pop').querySelectorAll('.dial-o'), function (o) { return !o.hidden; }); if (f1) f1.click(); return; }
+      var od = document.querySelector('.dial-btn[aria-expanded="true"]'); if (e.key === 'Escape' && od) { closeDial(); od.focus(); return; }
+      if (e.key === 'Escape') { var o = document.querySelector('.ms-btn[aria-expanded="true"]'); if (o) { closeMs(); o.focus(); } } });
+    /* After a pop-up opens, scroll the page just enough to show all of it (never so far that its button leaves the screen) */
+    function reveal(pop, btn) {
+      var bar = $('savebar'), pad = bar && !bar.hidden ? bar.offsetHeight : 0, r = pop.getBoundingClientRect(), b = btn.getBoundingClientRect();
+      var need = r.bottom - (window.innerHeight - pad - 16), room = b.top - 16, dy = Math.min(need, Math.max(room, 0));
+      if (dy > 1) window.scrollBy({ top: dy, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+    function closeDial(except) { [].forEach.call(document.querySelectorAll('.dial-btn[aria-expanded="true"]'), function (b) { if (b !== except) { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; } }); }
+    function dialFilter(pop, raw) {
+      var q = norm(raw).trim(), num = /^[+\d]/.test(q), dq = q.replace(/\D/g, ''), shown = 0;
+      [].forEach.call(pop.querySelectorAll('.dial-o'), function (o) {
+        var ok = !q || (num ? (!dq || o.getAttribute('data-code').replace(/\D/g, '').indexOf(dq) === 0) : o.getAttribute('data-s').indexOf(q) >= 0);
+        o.hidden = !ok; if (ok) shown++;
+      });
+      [].forEach.call(pop.querySelectorAll('.dial-g'), function (g) { g.hidden = !!q; });
+      pop.querySelector('.dial-none').hidden = shown > 0;
+    }
+    document.addEventListener('click', function (e) { if (!e.target.closest('.dial')) closeDial(); });
     $('db').addEventListener('click', function (e) {
+      var db = e.target.closest('[data-dial-btn]');
+      if (db) {
+        var dopen = db.getAttribute('aria-expanded') === 'true'; closeDial(db); closeMs(); db.setAttribute('aria-expanded', String(!dopen)); db.nextElementSibling.hidden = dopen;
+        if (!dopen) { var q0 = db.nextElementSibling.querySelector('[data-dial-q]'); q0.value = ''; dialFilter(db.nextElementSibling, ''); q0.focus({ preventScroll: true }); reveal(db.nextElementSibling, db); }
+        return;
+      }
+      var dop = e.target.closest('[data-dial-opt]');
+      if (dop) {
+        var dit = dop.closest('.db-item'), dr = rec(dit.getAttribute('data-kind'), dit.getAttribute('data-id')); if (!dr) return;
+        dr.contact = dr.contact || {}; dr.contact.cc = dop.getAttribute('data-code'); dr.contact.ccn = dop.getAttribute('data-name');
+        var dbtn = dop.closest('.dial').querySelector('[data-dial-btn]'); dbtn.querySelector('[data-dial-t]').textContent = dr.contact.cc;
+        [].forEach.call(dop.closest('.dial-list').querySelectorAll('.dial-o'), function (o) { var s = o === dop; o.classList.toggle('on', s); o.setAttribute('aria-selected', String(s)); });
+        closeDial(); markDirty(dit.getAttribute('data-kind'), dr.id); dit.querySelector('[data-k=ct_whatsapp]').focus(); return;
+      }
       var msb = e.target.closest('[data-ms]');
-      if (msb) { var open = msb.getAttribute('aria-expanded') === 'true'; closeMs(msb); msb.setAttribute('aria-expanded', String(!open)); msb.nextElementSibling.hidden = open; return; }
+      if (msb) { var open = msb.getAttribute('aria-expanded') === 'true'; closeMs(msb); msb.setAttribute('aria-expanded', String(!open)); msb.nextElementSibling.hidden = open; if (!open) reveal(msb.nextElementSibling, msb); return; }
       var secBtn = e.target.closest('[data-sec]');
       if (secBtn) { var kd = secBtn.closest('.db-sec').getAttribute('data-kind'); openSec[kd] = !openSec[kd]; render(); return; }
       var add = e.target.closest('[data-add]');
       if (add) {
         var kind = add.closest('.db-sec').getAttribute('data-kind'), id = uid(kind === 'guide' ? 'g' : 'i'), r;
         if (kind === 'guide') { r = { id: id, category: 'guide', name: '', base: '', countries: [], offers: [], languages: [], rate: { cur: 'USD', day: '', ext: '', car: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } }; FIN.guides[id] = r; }
+        else if (kind === 'operator') { r = { id: id, category: 'operator', name: '', base: '', countries: [], offers: [], languages: [], fleet: '', guide_src: '', rate: { cur: 'USD', guide: '', car: '' }, contact: { name: '', role: '', whatsapp: '', phone: '', email: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } }; FIN.items[id] = r; }
         else { r = { id: id, category: kind, name: '', country: '', rate: { cur: 'USD', low: '', high: '' }, source: '', checked: '', notes: '' }; FIN.items[id] = r; }
         markDirty(kind, id); openSec[kind] = true; openItem[key(kind, id)] = true; editing[key(kind, id)] = true; render();
         var el = $('db').querySelector('[data-id="' + id + '"] input'); if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return;
@@ -240,6 +306,7 @@
     });
     $('db').addEventListener('input', function (e) {
       var it = e.target.closest('.db-item'); if (!it) return;
+      if (e.target.hasAttribute('data-dial-q')) { dialFilter(e.target.closest('.dial-pop'), e.target.value); return; }
       var kind = it.getAttribute('data-kind'), r = rec(kind, it.getAttribute('data-id')); if (!r) return;
       if (e.target.hasAttribute('data-cc') || e.target.hasAttribute('data-of') || e.target.hasAttribute('data-lg')) {
         var isC = e.target.hasAttribute('data-cc'), isL = e.target.hasAttribute('data-lg'), name = isC ? 'countries' : isL ? 'languages' : 'offers', ref = isC ? PLACES.map(function (p) { return p[0]; }) : isL ? LANGS : OFFERS, v = e.target.getAttribute(isC ? 'data-cc' : isL ? 'data-lg' : 'data-of');
@@ -250,6 +317,7 @@
         refreshHead(it, r); markDirty(kind, r.id); return;
       }
       var k = e.target.getAttribute('data-k'); if (!k) return;
+      if (k.indexOf('ct_') === 0) { r.contact = r.contact || {}; r.contact[k.slice(3)] = e.target.value; markDirty(kind, r.id); return; }
       if (k === 'status' || k === 'signed' || k === 'expires') {
         r.contract = r.contract || {}; r.contract[k] = e.target.value;
         if (k === 'status') { var on2 = e.target.value === 'signed'; it.querySelector('[data-k=signed]').disabled = !on2; it.querySelector('[data-k=expires]').disabled = !on2; if (!on2) { r.contract.signed = ''; r.contract.expires = ''; it.querySelector('[data-k=signed]').value = ''; it.querySelector('[data-k=expires]').value = ''; } }
