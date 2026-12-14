@@ -21,11 +21,11 @@ input, textarea, select { font: inherit; font-size: 16px; color: var(--ink); }
 .sidebar-logo span { color: var(--tan-light); }
 .sidebar-sub { margin: 4px 0 44px; font-size: 13px; color: rgba(255,255,255,0.5); letter-spacing: 0.04em; }
 .sidebar-nav { display: flex; flex-direction: column; flex: 1; }
-.sidebar-nav a { font-size: 14px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.45); text-decoration: none; padding: 15px 0; border-bottom: 1px solid rgba(255,255,255,0.07); transition: color .2s; }
+.sidebar-nav a { font-size: 14px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.64); text-decoration: none; padding: 15px 0; border-bottom: 1px solid rgba(255,255,255,0.07); transition: color .2s; }
 .sidebar-nav a:first-child { border-top: 1px solid rgba(255,255,255,0.07); }
 .sidebar-nav a:hover, .sidebar-nav a.active { color: #fff; }
 .sidebar-nav a.gold { color: var(--tan-light); }
-.sidebar-foot { margin-top: 28px; font-size: 12px; color: rgba(255,255,255,0.42); line-height: 1.7; word-break: break-word; }
+.sidebar-foot { margin-top: 28px; font-size: 12px; color: rgba(255,255,255,0.64); line-height: 1.7; word-break: break-word; }
 .sidebar-foot a { color: rgba(255,255,255,0.7); }
 .menu-toggle, .sidebar-close, .sidebar-backdrop { display: none; }
 
@@ -878,3 +878,60 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .cs-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; background: #fff; border: 2px solid var(--dark); font: inherit; font-size: 16px; text-align: left; cursor: pointer; color: var(--dark); }
 .cs-btn .db-chev { transform: rotate(45deg); }
 .cs-btn[aria-expanded="true"] .db-chev { transform: rotate(-135deg); }
+
+/* options in the pop-ups are plain sentence case, not label capitals (9 Dec 2026) */
+.ms-pop .ms-o { text-transform: none; letter-spacing: normal; font-size: 15px; font-weight: 400; color: var(--dark); }
+.ms-pop .ms-t { font-size: 15px; }
+/* "Based in": country rows with a chevron that opens the cities */
+.cs-grp[hidden] { display: none; }
+.cs-c { display: flex; align-items: stretch; }
+.cs-c .cs-o { flex: 1; min-width: 0; }
+.cs-x { flex: none; width: 48px; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-left: 1px solid var(--line); cursor: pointer; }
+.cs-x .db-chev { transform: rotate(45deg); margin: 0; }
+.cs-x[aria-expanded="true"] .db-chev { transform: rotate(-135deg); }
+.cs-sub { border-left: 3px solid var(--tan-pale); margin-left: 16px; }
+.cs-sub[hidden] { display: none; }
+.cs-city { padding-left: 14px; font-size: 14.5px; }
+@media (hover: hover) and (pointer: fine) { .cs-x:hover { background: var(--tan-pale, #F1E6D6); } }
+
+/* to-do: bin icon next to Edit, and the inline Yes / No question (11 Dec 2026) */
+.td-row { flex-wrap: wrap; }
+.td-acts { display: flex; align-items: center; flex: none; }
+.td-bin-btn { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; padding: 0; color: var(--muted); cursor: pointer; }
+.td-bin-btn svg { width: 21px; height: 21px; }
+.td-ask { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 2px 0 4px 40px; padding: 10px 14px; background: var(--off-white); border: 2px solid var(--alert); }
+.td-ask span { font-weight: 600; color: var(--alert-dark); margin-right: auto; }
+.btn.td-yes { background: var(--alert); }
+@media (hover: hover) and (pointer: fine) { .td-bin-btn:hover { color: var(--alert); } .btn.td-yes:hover { background: var(--alert-dark); } }
+@media (max-width: 520px) { .td-ask { margin-left: 0; } .td-ask span { flex-basis: 100%; } .td-ask .btn { flex: 1; white-space: nowrap; } }
+
+/* ---- Database cards: compact, side-by-side form (14 Dec 2026) ----
+   The grid follows the width of the card (container query), not the screen, so the form
+   stays compact inside the app window and is still one column on a phone. */
+.db-panel { container: dbp / inline-size; }
+.dbf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 20px; align-items: end; }
+.dbf > .field { margin-bottom: 12px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.dbf > .field > * { min-width: 0; }
+.dbf-hint { margin: -2px 0 14px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.db-panel .ms-l { letter-spacing: 0.14em; }
+.db-panel .field.ms > .ms-l { margin-bottom: 0; }
+.db-panel .ms-btn > span, .db-panel .cs-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.db-panel .ms-pop { right: auto; width: max-content; min-width: 100%; max-width: min(380px, calc(100vw - 48px)); }
+.dbf > .field:nth-child(even) .ms-pop { left: auto; right: 0; }
+@container dbp (min-width: 420px) {
+  .dbf, .db-panel .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dbf.c3 > :first-child { grid-column: 1 / -1; }
+}
+@container dbp (min-width: 560px) {
+  .db-panel .form-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dbf.c3 { grid-template-columns: 1.4fr 1fr 1fr; }
+  .dbf.c3 > :first-child { grid-column: auto; }
+}
+@container dbp (min-width: 540px) {
+  .dbf.r4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container dbp (min-width: 760px) {
+  .dbf.r4o { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* the hidden native <select> behind each custom pop-up must stay 1px, or it stretches the page sideways */
+.field select.cs-native { width: 1px; min-height: 1px; height: 1px; padding: 0; border: 0; }
