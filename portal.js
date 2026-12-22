@@ -128,7 +128,7 @@ function watchActivity() {
   });
   setInterval(function () { if (idleExpired()) expireSession(); }, 30000);
 }
-function signOut() { return sb.auth.signOut().catch(function () {}).then(function () { try { localStorage.removeItem(ACT_KEY); localStorage.removeItem(KEEP_KEY); } catch (e) {} clearFlag(); location.href = 'index.html?out=1'; }); }
+function signOut() { return sb.auth.signOut().catch(function () {}).then(function () { try { localStorage.removeItem(ACT_KEY); localStorage.removeItem(KEEP_KEY); localStorage.removeItem('kabani_portal_role'); } catch (e) {} clearFlag(); location.href = 'index.html?out=1'; }); }
 function bindSignOut() {
   [].forEach.call(document.querySelectorAll('[data-signout]'), function (a) {
     a.addEventListener('click', function (e) { e.preventDefault(); if (confirm(t('Sign out? You will need a new code to come back.'))) signOut(); });
@@ -185,6 +185,45 @@ function deleteTrip(id) {
   return sb.from('trips').delete().eq('id', id).then(function (r) { if (!r.error) { delete DB.trips[id]; delete DB.todos[id]; DB.ids = DB.ids.filter(function (x) { return x !== id; }); } return !r.error; });
 }
 
+/* Trip reference code, e.g. KB-0001-UG-IND: KB + running number + country + first 3 letters of the client's first name.
+   The number never changes. The guide sees the same code ending in the guide's name letters, e.g. KB-0001-UG-KEN. */
+var COUNTRIES = [['Uganda', 'UG'], ['Kenya', 'KE'], ['Tanzania', 'TZ'], ['Rwanda', 'RW'], ['Burundi', 'BI'], ['Mozambique', 'MZ'], ['Ethiopia', 'ET']];
+function allTrips() { return (typeof DB !== 'undefined' && DB.trips) || {}; }
+function guessCountries(t) {
+  function find(txt) { txt = String(txt || '').toLowerCase(); return COUNTRIES.map(function (c) { return c[0]; }).filter(function (n) { return txt.indexOf(n.toLowerCase()) >= 0; }); }
+  var f = find(t.title); if (f.length) return f;
+  return find([t.subtitle].concat((t.days || []).map(function (d) { return [d.place, d.title, d.desc].join(' '); })).join(' '));
+}
+function countryCode(t) {
+  var l = Array.isArray(t.countryList) ? t.countryList : guessCountries(t);
+  if (!l.length) return 'XX'; if (l.length > 1) return 'MC';
+  var c = COUNTRIES.filter(function (x) { return x[0] === l[0]; })[0]; return c ? c[1] : 'XX';
+}
+function nameLetters(s) { return (String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z]/g, '').toUpperCase() + 'XXX').slice(0, 3); }
+function normCode(c) { return String(c || '').toUpperCase().replace(/\s+/g, '').replace(/[^A-Z0-9-]/g, ''); }
+function codeNumber(code) { var m = /^KB-(\d+)/.exec(normCode(code)); return m ? ('0000' + m[1]).slice(-4) : ''; }
+function nextCodeNumber(excludeId) {
+  var mx = 0, T = allTrips(); Object.keys(T).forEach(function (k) { if (k === excludeId) return; var n = codeNumber(T[k].code); if (n) mx = Math.max(mx, +n); });
+  return ('0000' + (mx + 1)).slice(-4);
+}
+function makeCode(t) { return 'KB-' + (codeNumber(t.code) || nextCodeNumber(t.id)) + '-' + countryCode(t) + '-' + nameLetters(t.firstName || t.clientName); }
+/* a code is taken when another trip has the same running number (or, for a hand-made code, the same text) */
+function codeTaken(code, id) {
+  var n = codeNumber(code), c = normCode(code), T = allTrips();
+  return Object.keys(T).some(function (k) { return k !== id && (n ? codeNumber(T[k].code) === n : normCode(T[k].code) === c); });
+}
+/* find a trip from a full code, a guide-side code, "KB-0001" or just "0001" */
+function tripByCode(input) {
+  var T = allTrips(), c = normCode(input), m = /^(?:KB-)?(\d{1,4})(?:-|$)/.exec(c), n = m ? ('0000' + m[1]).slice(-4) : '';
+  var k = Object.keys(T).filter(function (x) { return n ? codeNumber(T[x].code) === n : (c && normCode(T[x].code) === c); })[0];
+  return k ? T[k] : null;
+}
+/* the code as the guide sees it: same number and country, ending in the guide's name letters */
+function guideCode(t) {
+  var g = t.guide || {}, nm = String(g.name || '').trim().split(/\s+/)[0];
+  if (!t.code || !nm) return '';
+  return normCode(t.code).replace(/-[A-Z0-9]+$/, '-' + nameLetters(nm));
+}
 /* A new, mostly empty trip with the standard checklist, included and excluded lists. */
 function newTrip(o) {
   var slug = String(o.clientName || 'trip').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'trip';
@@ -192,8 +231,30 @@ function newTrip(o) {
   var t = clone(TRIP_TEMPLATE);
   t.id = id; t.clientName = o.clientName; t.firstName = String(o.clientName || '').split(/\s|&/)[0];
   t.email = String(o.email || '').trim().toLowerCase(); t.title = o.title; t.start = o.start || '';
+  if (String(o.clientName || '').trim()) t.code = makeCode(t);
   return applyRules(t);
 }
+/* What the client tells their guide (stored in the client's own progress record as __info; the guide reads it). Practical things only: no medical history. */
+var CLIENT_INFO = [
+  { k: 'diet', g: 'About you', person: true, label: 'Dietary requirements', ph: 'Vegetarian, halal, no pork, no fish…' },
+  { k: 'allergies', g: 'About you', person: true, label: 'Food allergies', ph: 'Peanuts, shellfish… or none' },
+  { k: 'needs', g: 'About you', person: true, area: true, label: 'Special needs', ph: 'Step-free access, does not like the sun, extra time… (no medical details, please)' },
+  { k: 'languages', g: 'About you', person: true, multi: true, label: 'Languages spoken' },
+  { k: 'arrival', g: 'Your flights', label: 'Arrival flight', ph: 'Airline, flight number, date and time. For example KQ 412, 1 March, 08:40' },
+  { k: 'departure', g: 'Your flights', label: 'Departure flight', ph: 'Airline, flight number, date and time' },
+  { k: 'notes', g: 'Preferences', label: 'Preferences during the trip', ph: 'Early starts or slow mornings, a relaxed pace, photography stops, a favourite animal…', area: true },
+  { k: 'interests', g: 'Preferences', label: 'What you love most', ph: 'Birds, big cats, photography, culture…' },
+  { k: 'occasion', g: 'Preferences', label: 'A celebration on this trip?', ph: 'A birthday, an anniversary…' },
+  { k: 'whatsapp', g: 'Reaching you', label: 'Best number for WhatsApp', ph: '+41 79 000 00 00', contact: true }
+];
+var CLIENT_LANGS = ['English', 'French', 'Spanish', 'Italian', 'German', 'Portuguese', 'Dutch', 'Swedish', 'Danish', 'Norwegian', 'Polish', 'Russian', 'Arabic', 'Mandarin', 'Japanese', 'Hindi', 'Swahili'];
+/* the answers that belong to ONE person: a group fills them in once per traveller (info.people), a single traveller once (flat keys) */
+var PERSON_KEYS = ['diet', 'allergies', 'needs', 'languages'];
+/* the shared (not per-person) fields */
+function clientInfoShared() { return CLIENT_INFO.filter(function (f) { return !f.person; }); }
+/* a group = the admin set 2+ travellers, or the client added people */
+function isGroupTrip(trip, info) { return (+(trip && trip.travellers) || 1) > 1 || !!(info && info.people && info.people.length > 1); }
+
 var TRIP_TEMPLATE = {
   clientName: '', firstName: '', email: '', title: '', subtitle: 'Your private safari, day by day.', start: '', countries: 1, price: 0,
   guide: { name: '', base: '', bio: '', languages: [] },
@@ -303,6 +364,43 @@ function todoStats(t, todo) {
   t.checklist.forEach(function (g) { g.items.forEach(function (i) { total++; if (todo[i.id]) done++; }); });
   return { total: total, done: done };
 }
+/* The guide's to-do list. Due dates follow the trip: "days" counts from the first day ('start') or the last day ('end'),
+   so the dates move by themselves when the departure moves. A trip with a guide gets this list automatically until Rafael edits it. */
+var GUIDE_TASKS_DEFAULT = [
+  { id: 'd1', title: 'Read the itinerary and the client\'s departure details (flights, food, special needs, preferences)', rel: { ref: 'start', days: -35 } },
+  { id: 'd2', title: 'Check the dietary needs and allergies with every lodge and camp', rel: { ref: 'start', days: -21 } },
+  { id: 'd3', title: 'Confirm the park permits and entry times', rel: { ref: 'start', days: -14 } },
+  { id: 'd4', title: 'Check the vehicle: service, tyres, spare wheel, fuel, first-aid kit, water, charging cables', rel: { ref: 'start', days: -7 } },
+  { id: 'd5', title: 'Prepare cash or mobile money for small expenses, if you think it might be useful', rel: { ref: 'start', days: -7 } },
+  { id: 'd6', title: 'Contact the client: say hello, confirm the pickup place and time, check their flight, and share the weather and road conditions for the first days', rel: { ref: 'start', days: -4 } },
+  { id: 'd7', title: 'Tell Kabani Safaris straight away about any change, delay or problem', rel: { ref: 'start', days: 0 } },
+  { id: 'd8', title: 'Send the photos to the client', rel: { ref: 'end', days: 2 } },
+  { id: 'd9', title: 'Post the photos and tag Kabani Safaris', rel: { ref: 'end', days: 3 } },
+  { id: 'd10', title: 'Send Kabani Safaris your receipts and final expenses', rel: { ref: 'end', days: 3 } },
+  { id: 'd11', title: 'Note what could be improved for the next group', rel: { ref: 'end', days: 3 } }
+];
+function guideTasksOf(t) { return Array.isArray(t.guideTasks) ? t.guideTasks : (t.guide && (t.guide.guideId || t.guide.name) ? GUIDE_TASKS_DEFAULT : []); }
+function tripEndISO(t) { return t.start && t.days && t.days.length ? toISO(addDays(t.start, t.days.length - 1)) : t.start || ''; }
+function taskDue(t, k) {
+  if (k.rel && t.start) { var base = k.rel.ref === 'end' ? tripEndISO(t) : t.start; return toISO(addDays(base, k.rel.days)); }
+  return k.due || '';
+}
+function taskWhen(k) {
+  if (!k.rel) return '';
+  var n = Math.abs(k.rel.days), e = k.rel.ref === 'end';
+  if (!e && k.rel.days === 0) return 'on the first day';
+  return n + (n === 1 ? ' day ' : ' days ') + (e ? 'after the trip' : k.rel.days < 0 ? 'before departure' : 'after departure');
+}
+/* which part of the trip a task belongs to */
+function taskPhase(t, k) {
+  if (k.rel) return k.rel.ref === 'end' ? 'after' : k.rel.days >= 0 ? 'during' : 'before';
+  var d = k.due; if (!d || !t.start) return 'before';
+  return d < t.start ? 'before' : d <= tripEndISO(t) ? 'during' : 'after';
+}
+/* a booking counts as confirmed when Kabani Safaris confirmed it OR the tour guide ticked it in the guide portal (kept in the client's progress record as __bk) */
+function bookingKey(b) { return String(b.id || b.name || ''); }
+function guideTick(b, todo) { return !!(todo && todo.__bk && todo.__bk[bookingKey(b)]); }
+function bookingOk(b, todo) { return b.status === 'confirmed' || guideTick(b, todo); }
 function readiness(t, todo) {
   var pay = t.price ? Math.min(1, paidSum(t) / t.price) : 0;
   var bk = t.bookings.length ? t.bookings.filter(function (b) { return b.status === 'confirmed'; }).length / t.bookings.length : 0;

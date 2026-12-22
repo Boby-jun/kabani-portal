@@ -103,7 +103,8 @@
             <div class="field"><label for="g-mail">Guide's email</label><input id="g-mail" type="email" inputmode="email" autocomplete="off"></div>
             <div class="field"><label for="g-ig">Guide's Instagram</label><input id="g-ig" inputmode="url" autocapitalize="none" autocomplete="off" placeholder="instagram.com/username"></div>
           </div>
-          <label class="check"><input type="checkbox" id="g-share"> Show the guide's contact details to the client</label>
+          <label class="check"><input type="checkbox" id="g-share"> Introduce the guide and the client to each other</label>
+          <p class="hint"><a id="g-see" href="guide.html" target="_blank" rel="noopener">Open the guide's view of this trip</a>. The guide always sees the trip, the client's flight, food and preference answers. Never a price or a payment. When the box above is ticked, the client sees the guide's contact details and the guide sees the client's phone number and email, at the same moment.</p>
           <p class="hint" id="g-hint"></p>
         </div>
       </section>
@@ -411,6 +412,7 @@
     });
     function fillFields() {
       fillGuide(); renderUpdates();
+      $('g-see').href = 'guide.html?trip=' + encodeURIComponent(trip.id || '') + (trip.guide && trip.guide.guideId ? '&guide=' + encodeURIComponent(trip.guide.guideId) : '');
       Object.keys(map).forEach(function (id) { $(id).value = trip[map[id]] || ''; });
       $('f-phone').value = trip.phone || ''; $('f-price').value = trip.price;
       $('f-finaldays').value = finalDays(trip); $('f-warndays').value = finalWarn(trip);
