@@ -208,7 +208,7 @@ var GuideDocs = (function () {
 
   /* ---------- the admin's view, inside a guide card of the Database page ---------- */
   function mail(g) { var e = String((g.contact || {}).email || '').trim().toLowerCase(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : (g.id ? 'guide-' + String(g.id).toLowerCase() + '@guides.kabanisafaris.com' : ''); }
-  function shownAs(e) { return /@guides\.kabanisafaris\.com$/.test(e) ? 'their access code' : e; }
+  function shownAs(e) { return /@guides\.kabanisafaris\.com$/.test(e) ? 'a card with no email yet' : e; }
   function toCheck(g) { return docs.some(function (d) { return d.guide_id === g.id && pending(d).length; }); }
   function adminDoc(d, g) {
     var signed = of(d, 'signed'), waiting = pending(d), email = g ? mail(g) : '';
@@ -233,7 +233,7 @@ var GuideDocs = (function () {
     var form = '<div class="gd-new"><div class="form-grid"><div class="field"><label for="' + x + 't">Title</label><input id="' + x + 't" data-gdx-title autocomplete="off" value="Field Partner Agreement"></div>' +
       '<div class="field"><label for="' + x + 'f">Files to sign (PDF, Word)</label><input id="' + x + 'f" type="file" multiple accept="' + ACCEPT + '" data-gdx-files></div></div>' +
       '<button type="button" class="btn green small" data-gdx-share="' + esc(g.id) + '">Share with ' + esc(g.first || g.name || 'the guide') + '</button><span class="gd-msg" role="status"></span>' +
-      '<p class="hint">They see it as soon as they sign in to the guide portal' + (/@guides\.kabanisafaris\.com$/.test(email) ? ' with their access code' : ' with their access code or with ' + esc(email)) + '. No email is sent for you, so send them the link: portal.kabanisafaris.com. Sign your side first, so the copy they return is complete. The file stays here for you, with View and Download, even after they sign.</p></div>';
+      '<p class="hint">' + (/@guides\.kabanisafaris\.com$/.test(email) ? 'Add their email to this card first: guides sign in with it' : 'They see it as soon as they sign in to the guide portal with ' + esc(email)) + '. No email is sent for you, so send them the link: portal.kabanisafaris.com. Sign your side first, so the copy they return is complete. The file stays here for you, with View and Download, even after they sign.</p></div>';
     return another ? '<details class="gd-more"><summary>Share another document</summary>' + form + '</details>' : form;
   }
   function adminBox(g) {
