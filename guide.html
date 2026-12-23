@@ -146,9 +146,9 @@
       if (!window.GuideDocs) return;
       GuideDocs.mountGuide($('gd-slot'), {
         guideId: DB.admin ? gid : '', me: DB.email.toLowerCase(),
-        empty: DB.admin ? '' : '<div class="card"><p>Nothing to sign yet. Kabani Safaris will share your agreement here.</p></div>',
+        empty: '<section id="agreement"><div class="sec-head"><h2>Your agreement</h2><p class="lede">Download it, sign it, then upload the signed copy here. Only you and Kabani Safaris can see it.</p></div><div class="card"><p>Nothing to sign yet. When Kabani Safaris shares your agreement it appears here: you download it, sign it and upload the signed copy.</p></div></section>',
         onPaint: function (n) {
-          if (!n || $('nav').querySelector('[href="#agreement"]')) return;
+          if ($('nav').querySelector('[href="#agreement"]')) return;
           var a = document.createElement('a'); a.href = '#agreement'; a.textContent = 'Your agreement'; $('nav').insertBefore(a, $('nav').querySelector('[href="#whatsnew"]'));
         }
       });
@@ -163,7 +163,7 @@
           return '<a class="card gp-trip" href="guide.html?guide=' + esc(gid) + '&trip=' + esc(t.id) + '"><div><b>' + esc(t.clientName) + '</b><span>' + esc(t.title) + '</span><small>' + esc(when(t)) + ' · ' + esc(countdown(t)) + '</small>' + ((guideCode(t) || t.code) ? '<small class="gp-code">' + esc(guideCode(t) || t.code) + '</small>' : '') + '</div>' +
             '<div class="gp-chips"><span class="chip' + (!totalCount(t) ? '' : open ? ' wait' : ' ok') + '">' + (!totalCount(t) ? 'No tasks yet' : open ? open + (open === 1 ? ' task to do' : ' tasks to do') : 'Tasks done') + '</span><span class="chip">' + infoCount(t) + ' of ' + infoTotal(t) + ' departure details</span></div></a>';
         }).join('') + '</div>' : '<div class="card"><p>No trips are assigned to you yet.</p></div>') +
-        '<p class="fine" style="margin:28px 0">You never see prices or payments here. Client contact details are shared with you for the trips you lead only.</p><div id="gd-slot"></div>' + whatsNewHtml() + officeFoot(null);
+        '<div id="gd-slot" style="margin-top:28px"></div>' + whatsNewHtml() + officeFoot(null);
       paintIcons();
       mountDocs();
     }
@@ -179,7 +179,8 @@
       var office = (ocTel ? '<a href="tel:' + esc(ocTel) + '">' + esc(oc.whatsapp) + '</a>' : '') + (oc.email ? '<a href="mailto:' + esc(oc.email) + '">' + esc(oc.email) + '</a>' : '');
       var PP = peopleOf(t), SHOWN = shownOf(t), groups = []; SHOWN.forEach(function (f) { var last = groups[groups.length - 1]; if (!last || last.g !== f.g) groups.push(last = { g: f.g, f: [] }); last.f.push(f); });
       var aboutHtml = '<h3 class="gp-group">' + (PP.group ? 'About the group' : 'About the client') + '</h3>' + (PP.group ? '<div class="gp-people">' + PP.list.map(function (p, i) { return '<div class="gp-person"><h4>' + esc(pname(p, i)) + '</h4><dl class="gp-info">' + personFields().map(function (f) { return rowHtml(f.label, p[f.k]); }).join('') + '</dl></div>'; }).join('') + '</div>' : '<dl class="gp-info">' + personFields().map(function (f) { return rowHtml(f.label, PP.list[0][f.k]); }).join('') + '</dl>');
-      var rows = aboutHtml + groups.map(function (gr) { return '<h3 class="gp-group">' + esc(gr.g) + '</h3><dl class="gp-info">' + gr.f.map(function (f) { var v = String(st[f.k] || '').trim(); return '<div class="gp-row' + (v ? '' : ' empty') + '"><dt>' + esc(f.label) + '</dt><dd>' + (v ? esc(v) : 'Not filled in yet') + '</dd></div>'; }).join('') + '</dl>'; }).join('');
+      function groupHtml(gr) { return '<h3 class="gp-group">' + esc(gr.g === 'Your flights' ? 'Client\'s flights' : gr.g) + '</h3><dl class="gp-info">' + gr.f.map(function (f) { var v = String(st[f.k] || '').trim(); return '<div class="gp-row' + (v ? '' : ' empty') + '"><dt>' + esc(f.label) + '</dt><dd>' + (v ? esc(v) : 'Not filled in yet') + '</dd></div>'; }).join('') + '</dl>'; }
+      var rows = groups.filter(function (gr) { return gr.g === 'Your flights'; }).map(groupHtml).join('') + aboutHtml + groups.filter(function (gr) { return gr.g !== 'Your flights'; }).map(groupHtml).join('');
       function perPerson(k, skipNone) { var bits = PP.list.map(function (p, i) { var v = String(p[k] || '').trim(); if (!v || (skipNone && /^(none|no|nil)\.?$/i.test(v))) return ''; return PP.group ? pname(p, i) + ': ' + v : v; }).filter(Boolean); return bits.join(' · '); }
       var food = PP.group ? [perPerson('diet'), perPerson('allergies', true) ? 'Allergies, ' + perPerson('allergies', true) : ''].filter(Boolean).join(' · ') : [PP.list[0].diet, PP.list[0].allergies && !/^(none|no|nil)\.?$/i.test(String(PP.list[0].allergies).trim()) ? 'allergies: ' + PP.list[0].allergies : ''].filter(Boolean).join(', ');
       var glance = [['Travellers', PP.group ? PP.list.length + ' people: ' + PP.list.map(pname).join(', ') : ''], ['Arrives', st.arrival], ['Departs', st.departure], ['Food', food], ['Needs', perPerson('needs')]].filter(function (g) { return String(g[1] || '').trim(); });
