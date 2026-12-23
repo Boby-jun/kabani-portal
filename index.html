@@ -116,8 +116,8 @@
         sb.rpc('is_admin').then(function (r) {
           if (r.data === true) { location.replace('admin.html'); return; }
           if (getRole() === 'guide') { location.replace('guide.html'); return; }
-          /* a guide with a shared agreement and no trip of their own lands on the guide portal */
-          Promise.all([sb.from('trips').select('id'), sb.from('guide_documents').select('id')]).then(function (rs) {
+          /* anyone on a guide card in the Database, with no trip of their own, lands on the guide portal whichever button they pressed */
+          Promise.all([sb.from('trips').select('id'), sb.rpc('my_guide_ids')]).then(function (rs) {
             var guide = !(rs[0].data || []).length && (rs[1].data || []).length;
             location.replace(guide ? 'guide.html' : 'trip.html');
           }, function () { location.replace('trip.html'); });

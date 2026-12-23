@@ -42,7 +42,7 @@ var GuideDocs = (function () {
   /* ---------- data ---------- */
   function load() {
     return Promise.all([
-      sb.from('guide_documents').select('id,guide_id,guide_email,title,created_at'),
+      sb.from('guide_documents').select('*'),
       sb.from('guide_document_files').select('id,document_id,kind,path,name,uploaded_by,uploaded_at,approved_at')
     ]).then(function (rs) {
       if (rs[0].error || rs[1].error) throw (rs[0].error || rs[1].error);
@@ -163,7 +163,7 @@ var GuideDocs = (function () {
     if (check) files = files.filter(together).concat(files.filter(function (f) { return !together(f); }));
     v.querySelector('h3').textContent = d.title;
     v.querySelector('.gd-view-head p').textContent = (g ? g.name : d.guide_email) + ' · ' +
-      (check ? 'returned ' + stamp(newest.uploaded_at) : newest.kind !== 'signed' ? 'sent to sign' : newest.approved_at ? 'approved ' + day(newest.approved_at) : 'earlier upload, not used');
+      (check ? 'returned ' + stamp(newest.uploaded_at) : newest.kind !== 'signed' ? 'added to their portal' : newest.approved_at ? 'approved ' + day(newest.approved_at) : 'earlier upload, not used');
     body.innerHTML = files.map(function (f) {
       var tick = check && files.length > 1 ? '<label class="gd-tick"><input type="checkbox" data-gdv-file="' + esc(f.id) + '"' + (together(f) ? ' checked' : '') + '>Part of the signed copy</label>' : '';
       return '<div class="gd-page" data-file="' + esc(f.id) + '"><div class="gd-page-head"><b>' + esc(f.name) + '</b>' + tick +
@@ -181,7 +181,7 @@ var GuideDocs = (function () {
         sheet.innerHTML = picture(f) ? '<img src="' + url + '" alt="' + esc(f.name) + '">' : '<iframe src="' + url + '#navpanes=0&view=FitH" title="' + esc(f.name) + '"></iframe><a href="' + url + '" target="_blank" rel="noopener">Open in a new tab</a>';
         var img = sheet.querySelector('img'); if (img) img.onerror = function () { sheet.innerHTML = '<p>This browser cannot show this photo. Download it to look.</p>'; };
       }).catch(function (e) { sheet.innerHTML = '<p>Could not open this file.</p>'; throw e; });
-    })).then(function () { if (mine === turn) ok.disabled = false; })
+    })).then(function () { if (mine === turn && check) ok.disabled = false; })
       .catch(function (e) { console.error(e); if (mine === turn) note.textContent = 'Could not open the file. Close this and try again.'; });
   }
   function look(fileId) {
@@ -191,6 +191,7 @@ var GuideDocs = (function () {
   }
   function approve() {
     var d = findDoc(V.getAttribute('data-doc')), note = V.querySelector('.gd-view-note'), ok = V.querySelector('[data-gdv="ok"]');
+    if (ok.hidden || !d || !pending(d).length) return;   /* only a returned copy that is still waiting can be approved */
     var ticks = [].slice.call(V.querySelectorAll('[data-gdv-file]'));
     var ids = ticks.length ? ticks.filter(function (t) { return t.checked; }).map(function (t) { return t.getAttribute('data-gdv-file'); }) : [V.querySelector('.gd-page').getAttribute('data-file')];
     if (!ids.length) { note.textContent = 'Tick the files that make up the signed copy.'; return; }
@@ -208,23 +209,25 @@ var GuideDocs = (function () {
 
   /* ---------- the admin's view, inside a guide card of the Database page ---------- */
   function mail(g) { var e = String((g.contact || {}).email || '').trim().toLowerCase(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : (g.id ? 'guide-' + String(g.id).toLowerCase() + '@guides.kabanisafaris.com' : ''); }
+  function realMail(e) { return !!e && !/@guides\.kabanisafaris\.com$/.test(e); }
   function shownAs(e) { return /@guides\.kabanisafaris\.com$/.test(e) ? 'a card with no email yet' : e; }
   function toCheck(g) { return docs.some(function (d) { return d.guide_id === g.id && pending(d).length; }); }
   function adminDoc(d, g) {
     var signed = of(d, 'signed'), waiting = pending(d), email = g ? mail(g) : '';
     var chip = !signed.length ? '<span class="chip wait">Waiting for signature</span>' : waiting.length ? '<span class="chip soon">Signed copy to check</span>' : '<span class="chip ok">Signed copy on file</span>';
     var rows = d.files.slice().reverse().map(function (f) {
-      var what = f.kind !== 'signed' ? 'Sent to sign · ' + f.uploaded_by + ' · ' + stamp(f.uploaded_at)
+      var what = f.kind !== 'signed' ? 'Added to their portal · ' + f.uploaded_by + ' · ' + stamp(f.uploaded_at)
         : f.approved_at ? 'Signed copy · approved ' + day(f.approved_at)
         : (waiting.indexOf(f) >= 0 ? 'Returned, to check · ' : 'Earlier upload, not used · ') + stamp(f.uploaded_at);
       return fileRow(f, what, true);
     }).join('');
     return '<div class="gd-doc"><div class="gd-head"><b>' + esc(d.title) + '</b>' + chip + '</div>' +
-      '<p class="hint">Shared with ' + esc(shownAs(d.guide_email)) + ' on ' + esc(day(d.created_at)) + '.</p>' +
+      '<p class="hint">Shared with ' + esc(shownAs(d.guide_email)) + ' on ' + esc(day(d.created_at)) + '.' + (d.notified_at ? ' Emailed to them on ' + esc(day(d.notified_at)) + '.' : '') + '</p>' +
       (email && email !== d.guide_email ? '<p class="hint">This card now has ' + esc(shownAs(email)) + '. <button type="button" class="btn ghost small" data-gdx-email="' + esc(g.id) + '">Move their access to it</button></p>' : '') +
       '<ul class="gd-files">' + rows + '</ul>' +
       '<div class="row">' + (waiting.length && g ? '<button type="button" class="btn green small" data-gdx-review="' + esc(d.id) + '">Review signed copy</button>' : '') +
       (g ? picker('Add a new version to sign', 'ghost', 'data-gdx-add="original" data-doc="' + esc(d.id) + '"') + picker('File a signed copy', 'ghost', 'data-gdx-add="signed" data-doc="' + esc(d.id) + '"') : '') +
+      (!signed.length && realMail(email || d.guide_email) ? '<button type="button" class="btn ghost small" data-gdx-notify="' + esc(d.id) + '">' + (d.notified_at ? 'Email the guide again' : 'Email the guide') + '</button>' : '') +
       (!signed.length ? '<button type="button" class="btn ghost small" data-gdx-del="' + esc(d.id) + '">Remove</button>' : '') +
       '</div><span class="gd-msg" role="status"></span></div>';
   }
@@ -232,8 +235,9 @@ var GuideDocs = (function () {
     var x = 'gd' + String(g.id).replace(/[^a-z0-9]/gi, '');
     var form = '<div class="gd-new"><div class="form-grid"><div class="field"><label for="' + x + 't">Title</label><input id="' + x + 't" data-gdx-title autocomplete="off" value="Field Partner Agreement"></div>' +
       '<div class="field"><label for="' + x + 'f">Files to sign (PDF, Word)</label><input id="' + x + 'f" type="file" multiple accept="' + ACCEPT + '" data-gdx-files></div></div>' +
+      (realMail(email) ? '<label class="gd-notify"><input type="checkbox" data-gdx-notify-box checked> <span>Email ' + esc(g.first || g.name || 'the guide') + ' a button to their portal (“Your agreement is ready for signature”)</span></label>' : '') +
       '<button type="button" class="btn green small" data-gdx-share="' + esc(g.id) + '">Share with ' + esc(g.first || g.name || 'the guide') + '</button><span class="gd-msg" role="status"></span>' +
-      '<p class="hint">' + (/@guides\.kabanisafaris\.com$/.test(email) ? 'Add their email to this card first: guides sign in with it' : 'They see it as soon as they sign in to the guide portal with ' + esc(email)) + '. No email is sent for you, so send them the link: portal.kabanisafaris.com. Sign your side first, so the copy they return is complete. The file stays here for you, with View and Download, even after they sign.</p></div>';
+      '<p class="hint">It appears on their portal straight away. ' + (realMail(email) ? 'They sign in with ' + esc(email) + ' and a one-time code.' : 'Add their email to this card first: guides sign in with it.') + ' Sign your side first, so the copy they return is complete. The file stays here for you, with View and Download, even after they sign.</p></div>';
     return another ? '<details class="gd-more"><summary>Share another document</summary>' + form + '</details>' : form;
   }
   function adminBox(g) {
@@ -272,6 +276,16 @@ var GuideDocs = (function () {
     if (msg) msg.textContent = text; else toast(text);
     return true;
   }
+  /* emails the guide the "ready for signature" button; resolves to a sentence for the screen */
+  function notify(docId, g) {
+    return sb.rpc('notify_guide_contract', { p_document_id: docId }).then(function (r) {
+      if (r.error) throw r.error;
+      var s = r.data || {};
+      if (s.status === 'queued') return { ok: true, text: 'Email sent to ' + s.to + '.' };
+      if (s.status === 'no_email') return { ok: false, text: 'This card has no email, so nothing was sent. Send them the link yourself.' };
+      return { ok: false, text: 'The email was not sent.' };
+    }).catch(function (e) { console.error(e); return { ok: false, text: 'Could not send the email. Use “Email the guide” on the document to try again.' }; });
+  }
   function share(btn) {
     var id = btn.getAttribute('data-gdx-share'), g = A.get(id), form = btn.closest('.gd-new'), msg = form.querySelector('.gd-msg');
     var title = form.querySelector('[data-gdx-title]').value.trim(), files = [].slice.call(form.querySelector('[data-gdx-files]').files);
@@ -279,7 +293,7 @@ var GuideDocs = (function () {
     if (!title) { msg.textContent = 'Give the document a title.'; return; }
     if (!files.length) { msg.textContent = 'Choose the file to sign first.'; return; }
     var bad = files.map(problem).filter(Boolean)[0]; if (bad) { msg.textContent = bad; return; }
-    var docId = newId(); btn.disabled = true; msg.textContent = 'Uploading…';
+    var docId = newId(), tell = !!form.querySelector('[data-gdx-notify-box]:checked'); btn.disabled = true; msg.textContent = 'Uploading…';
     sb.from('guide_documents').insert({ id: docId, guide_id: id, guide_email: mail(g), title: title }).then(function (r) {
       if (r.error) throw r.error;
       return addAll(docId, 'original', files).catch(function (e) {   /* half an upload is worse than none: take it back */
@@ -287,8 +301,12 @@ var GuideDocs = (function () {
       });
     }).then(load).then(function () {
       var st = (g.contract || {}).status;
-      if (!st || st === 'none') A.setContract(id, { status: 'sent' }); else paintAdmin();
-      toast('Shared. Now send them the link to the portal.');
+      return (tell ? notify(docId, g) : Promise.resolve(null)).then(function (n) {
+        return load().then(function () {
+          if (!st || st === 'none') A.setContract(id, { status: 'sent' }); else paintAdmin();
+          toast(n ? 'Shared. ' + n.text : 'Shared. It is on their portal; send them the link.');
+        });
+      });
     }).catch(function (e) { console.error(e); btn.disabled = false; msg.textContent = 'Could not share the file. Check your connection and try again.'; });
   }
   function removeDoc(d) {
@@ -306,6 +324,10 @@ var GuideDocs = (function () {
       if (b.hasAttribute('data-gdx-get')) download(findFile(b.getAttribute('data-gdx-get')));
       else if (b.hasAttribute('data-gdx-share')) share(b);
       else if (b.hasAttribute('data-gdx-del')) removeDoc(findDoc(b.getAttribute('data-gdx-del')));
+      else if (b.hasAttribute('data-gdx-notify')) {
+        var nd = findDoc(b.getAttribute('data-gdx-notify')), nm = b.closest('.gd-doc').querySelector('.gd-msg'); b.disabled = true; nm.textContent = 'Sending…';
+        notify(nd.id, A.get(nd.guide_id)).then(function (n) { return load().then(function () { paintAdmin(); toast(n.text); }); });
+      }
       else if (b.hasAttribute('data-gdx-email')) {
         var id = b.getAttribute('data-gdx-email'); if (mustSave(id)) return;
         sb.from('guide_documents').update({ guide_email: mail(A.get(id)) }).eq('guide_id', id).then(function (r) {
