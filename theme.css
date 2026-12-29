@@ -1,0 +1,244 @@
+/* Kabani Safaris portal, NEW THEME layer (test copy at /v2/portal/ only).
+   Loaded AFTER portal.css. It changes looks only: tokens, fonts, buttons, cards, forms, sidebar.
+   Same palette and fonts as the v2 website (kabanisafaris.com new theme):
+   ACACIA (test): ink/deep #1d3a2b, sand #e9dfca, bone #f5ecd9, saffron #f2a900, green #2d5a3d, lagoon, cherry, fine paper grain (Subtle).
+   Headings: Dela Gothic One. Text: Red Hat Text. Sentence case, pill buttons, no hard shadows. */
+
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .86  0 0 0 .12 -.04'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url%28%23n%29'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1  0 0 0 0 .07  0 0 0 0 .04  0 0 0 .19 -.05'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url%28%23n%29'/%3E%3C/svg%3E");
+  --ink: #1d3a2b; --dark: #1d3a2b; --sand: #e9dfca; --sand-2: #d9cfb6; --bone: #f5ecd9; --sun: #f2a900;
+  --forest: #2d5a3d; --lagoon: #57bdb4; --cherry: #7c1a20; --tea: #b4c653;
+  /* old token names, re-pointed so every existing rule picks the new colours up */
+  --cream: var(--sand); --off-white: var(--bone);
+  --tan: var(--sun); --tan-light: var(--sun); --tan-pale: var(--sand-2); --tan-text: #6a4300;
+  --navy: #1f6f78; --navy-dark: var(--ink);
+  --green: #2d5a3d; --green-dark: var(--forest); --ochre: var(--sun);
+  --muted: #4d5a4f; --line: rgba(29, 58, 43, .16);
+  --display: 'Dela Gothic One', 'Arial Black', sans-serif;
+  --text: 'Red Hat Text', system-ui, sans-serif;
+  --out: cubic-bezier(.16, 1, .3, 1);
+  --ctl: #857a67;                 /* border colour of inputs and segmented controls */
+}
+
+body, input, textarea, select, button { font-family: var(--text); }
+body { background-color: var(--sand); background-image: var(--grain); color: var(--ink); font-size: 17px; -webkit-font-smoothing: antialiased; }
+::selection { background: #b3d4fc; color: #000; }               /* blue text highlight, readable on sun and sand */
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+
+/* ---- headings: Dela Gothic, sentence case ---- */
+h1, h2, h3, .sidebar-logo { font-family: var(--display); font-weight: 400; letter-spacing: -.012em; }
+h1 { font-size: clamp(2rem, 1.2rem + 2.6vw, 3.3rem); line-height: 1.06; }
+h2 { font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.3rem); line-height: 1.1; }
+h3 { font-size: 1.1875rem; line-height: 1.2; }
+.lede { color: var(--muted); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); }
+
+/* ---- sentence case everywhere (the old look shouted in capitals) ---- */
+:is(main, aside, .dlg, .savebar, .toast, .sidebar) :is([class], button, th, label, a, b, small) { text-transform: none; letter-spacing: 0; }
+.field label, .table th, .day-edit-head b { font-size: .875rem; font-weight: 700; color: var(--muted); }
+
+/* ---- sidebar: ink, with a sun pill on the current page ---- */
+.sidebar { background-color: var(--ink); background-image: var(--grain); border-right: 0; padding: 36px 26px 30px; }
+.sidebar-logo { font-size: 1.5rem; color: var(--bone); line-height: 1.15; }
+.sidebar-logo span { color: var(--sun); }
+.sidebar-sub { color: rgba(243, 234, 217, .6); font-size: .9375rem; margin: 6px 0 34px; }
+.sidebar-nav { gap: 4px; }
+.sidebar-nav a, .sidebar-nav a:first-child { color: rgba(243, 234, 217, .82); font-size: 1.0625rem; font-weight: 500; padding: 11px 16px; border: 0; border-radius: 999px; transition: background-color .2s, color .2s; }
+@media (hover: hover) and (pointer: fine) { .sidebar-nav a:hover { background: rgba(243, 234, 217, .1); color: var(--bone); } }
+.sidebar-nav a.active { background: var(--sun); color: var(--ink); font-weight: 600; }
+.sidebar-nav a.gold { color: var(--sun); }
+.sidebar-foot, .sidebar-foot a { color: rgba(243, 234, 217, .7); font-size: .875rem; }
+.sidebar .btn, .sidebar a.back, .sidebar-back { border-radius: 999px; }
+
+/* trip picker inside the sidebar (admin, while a trip is open) */
+.nav-trip { border: 0; padding: 6px 0; }
+.nav-trip-btn { background: rgba(243, 234, 217, .1); border: 0; border-radius: 18px; color: var(--bone); }
+.nav-trip-text small { color: rgba(243, 234, 217, .65); }
+.nav-trip-list { background: #264a37; border: 0; border-radius: 18px; overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); }
+.nav-trip-list a.active { background: var(--sun); color: var(--ink); }
+
+/* ---- layout ---- */
+main { padding-inline: clamp(20px, 3.4vw, 56px); }
+@media (min-width: 769px) { section { padding-top: 56px; } }
+.sec-head { margin-bottom: 26px; }
+.proto-strip { background: var(--sun); color: var(--ink); }
+
+/* ---- buttons: sun pills, same as "Start planning" on the website ---- */
+.btn { background: var(--sun); color: var(--ink); border: 0; border-radius: 999px; min-height: 48px; padding: 0 26px; font-size: 1rem; font-weight: 600;
+  transition: transform .25s var(--out), background-color .2s, color .2s; }
+.btn.small { min-height: 40px; padding: 0 18px; font-size: .9375rem; }
+.btn.green { background: var(--forest); color: var(--bone); }
+.btn.ghost { background: var(--bone); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ctl); }
+.btn.danger, .btn.red { background: var(--cherry); color: var(--bone); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: var(--ink); color: var(--bone); transform: translateY(-2px); }
+  .btn.green:hover { background: var(--ink); }
+  .btn.ghost:hover { background: var(--sun); color: var(--ink); box-shadow: none; }
+}
+.btn:disabled, .btn[disabled] { opacity: .55; transform: none; }
+.linkish { color: var(--ink); text-underline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .linkish:hover { color: var(--cherry); } }
+.hint a, a.lnk { color: var(--ink); text-underline-offset: 3px; }
+
+/* ---- cards: flat bone panels ---- */
+.card, .ready, .esim, .kpi, .gp-glance div, fieldset.person, .gp-person, .step, .role, .draft-banner, .tb-bar {
+  background: var(--bone); border: 0; border-radius: 22px; box-shadow: none; }
+.card { padding: clamp(20px, 2.4vw, 30px); }
+.day, .day[open] { border: 0; border-radius: 18px; box-shadow: none; background: var(--bone); }
+.dlg { background: var(--bone); border: 0; border-radius: 26px; box-shadow: 0 30px 80px rgba(29, 58, 43, .35); color: var(--ink); }
+.dlg::backdrop { background: rgba(29, 58, 43, .55); }
+
+/* ---- chips, bars ---- */
+.chip { border: 0; background: var(--sand-2); color: var(--ink); padding: 6px 12px; font-size: .8125rem; font-weight: 700; }
+.chip.ok { background: var(--forest); color: var(--bone); }
+.chip.wait { background: var(--sun); color: var(--ink); }
+.chip.bad, .chip.late { background: var(--cherry); color: var(--bone); }
+.bar, .table .bar { background: var(--sand-2); border: 0; border-radius: 999px; height: 10px; }
+.bar > i { background: var(--forest); border-radius: 999px; }
+.bar.gold > i { background: var(--sun); }
+.ring .bg { stroke: var(--sand-2); } .ring .fg { stroke: var(--forest); }
+
+/* ---- forms ---- */
+.field input, .field textarea, .field select, .line textarea, .tr-row textarea, .gt-row textarea, .gt-due input {
+  background: #fbf8f1; border: 2px solid var(--ctl); border-radius: 14px; color: var(--ink); }
+.field input:focus, .field textarea:focus, .field select:focus { outline: 3px solid var(--sun); outline-offset: 0; border-color: var(--ink); }
+.field ::placeholder { color: #6f6656; }
+.filters .field select { background-color: #fbf8f1; border-radius: 14px; }
+.check input { accent-color: var(--forest); }
+
+/* ---- tables ---- */
+.table th { border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
+.table td { border-top: 1px solid var(--line); }
+
+/* ---- segmented controls, tabs, small buttons ---- */
+.seg, .td-seg, .tr-tabs { border: 2px solid var(--ctl); border-radius: 999px; overflow: hidden; background: #fbf8f1; }
+.seg button, .td-seg button, .tr-tabs button, .tr-tabs a { border-radius: 999px; }
+.seg .on, .seg [aria-pressed=true], .td-seg .on, .tr-tabs .on, .tr-tabs .active, .tr-tabs [aria-selected=true] { background: var(--ink); color: var(--bone); }
+.icon-btn, .ms-btn, .dial-btn, .cs-btn, .pp-btn { border: 2px solid var(--ctl); border-radius: 12px; background: #fbf8f1; }
+.ms-pop, .dial-pop, .pp-pop { border: 0; border-radius: 16px; box-shadow: 0 18px 44px rgba(29, 58, 43, .28); background: var(--bone); }
+
+/* ---- save bar and toast ---- */
+.savebar { background: var(--bone); border-top: 0; box-shadow: 0 -10px 30px rgba(29, 58, 43, .1); }
+.toast { background: var(--ink); color: var(--bone); border: 0; border-radius: 18px; box-shadow: 0 14px 36px rgba(29, 58, 43, .35); }
+
+/* ---- sign-in page: ink panel on the left, form on the right ---- */
+.login-art { background-color: var(--ink); background-image: var(--grain); }
+.login-art::after { background: linear-gradient(180deg, rgba(29, 58, 43, .94) 0%, rgba(29, 58, 43, .78) 30%, rgba(29, 58, 43, .35) 55%, rgba(29, 58, 43, .05) 100%); }
+.sso .btn { background: var(--bone); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ctl); }
+
+/* ---- phone: the sidebar becomes the slide-in menu, keep it ink with a sun menu button ---- */
+.menu-toggle { background: var(--sun); color: var(--ink); border: 0; border-radius: 999px; }
+.sidebar-close { color: var(--bone); }
+
+/* ---- small caption labels: sentence case, no wide tracking (forced, the old rules are many and specific) ---- */
+.ms-l, .lbl, .m-label, .pay-head b, .ci-cols small, .group h4, .kpi-l, .db-dl dt, .lang-group h4, .tr-group h4, .gp-kicker, .gt-head,
+.ab-group, .gp-group, .gp-glance dt, .gp-phase, .db-trips h4, .fin th, .guide-head b, .day-no, .day-meta small, .td-tag, .upd-new, .guide-edit .cover legend,
+.proto-date, .stamp .s-go, .trip-code, .trip-code b, .gp-code b, .back {
+  text-transform: none !important; letter-spacing: 0 !important; }
+.ms-l, .lbl, .m-label, .kpi-l, .db-dl dt, .gp-glance dt, .guide-head b, .fin th { font-size: .875rem; font-weight: 700; color: var(--muted); }
+.lang-group h4, .tr-group h4, .db-trips h4, .group h4, .gp-group, .ab-group { font-family: var(--display); font-weight: 400; font-size: 1.0625rem; color: var(--ink); }
+.td-tag, .upd-new { border-radius: 999px; }
+
+/* "Back to website" and similar sidebar buttons */
+.sidebar-web { border: 0; border-radius: 999px; background: rgba(243, 234, 217, .12); color: var(--bone); font-size: .9375rem; text-transform: none; letter-spacing: 0; }
+@media (hover: hover) and (pointer: fine) { .sidebar-web:hover { background: var(--sun); color: var(--ink); } }
+.admin-bar a { border: 0; border-radius: 999px; }
+
+/* ---- segmented controls: one rounded track, ink for the chosen button ---- */
+.seg, .td-seg { gap: 2px; padding: 2px; }
+.seg button, .td-seg button, .seg button + button, .td-seg button:first-child, .td-seg button { border: 0; border-radius: 999px; font-size: .9375rem; font-weight: 600; }
+.seg button[aria-selected="true"], .td-seg button[aria-pressed="true"] { background: var(--ink); color: var(--bone); }
+@media (hover: hover) and (pointer: fine) {
+  .seg button[aria-selected="false"]:hover, .td-seg button:not([aria-pressed="true"]):hover { background: var(--sun); color: var(--ink); }
+}
+@media (max-width: 768px) { .seg { border-radius: 24px; } .seg button { border-radius: 20px; } }
+
+/* phone: menu button in sentence case; table cell captions (the small labels above each value) */
+.menu-toggle { font: 600 .9375rem/1 var(--text); letter-spacing: 0; text-transform: none; padding: 12px 18px 12px 14px; }
+.table td::before, .fin td::before, .legal td::before, .table td[data-l]::before, [data-label]::before { text-transform: none !important; letter-spacing: 0 !important; font-size: .8125rem; font-weight: 700; color: var(--muted); }
+
+/* ---- client pages: hero, stamps, checklist ---- */
+.hero { background: linear-gradient(180deg, rgba(29,58,43,.42), rgba(29,58,43,.9)), #1d3a2b url('../images/photography/calm-before-storm-1600.jpg') center / cover; color: var(--bone); }
+.hero h1 { color: var(--bone); } .hero h1 em { color: var(--sun); } .hero .lede { color: rgba(243,234,217,.86); }
+.count { background: rgba(29,58,43,.62); border: 0; border-radius: 24px; box-shadow: inset 0 0 0 2px rgba(242,169,0,.55); }
+.count b { color: var(--sun); font-family: var(--display); font-weight: 400; letter-spacing: -.02em; }
+.count span { color: rgba(243,234,217,.9); }
+.stamp { border-radius: 22px; border: 2px dashed var(--ctl); }
+.stamp.earned { border: 0; background: var(--bone); box-shadow: none; }
+.stamp .badge { border-color: var(--ctl); color: var(--muted); }
+.stamp.earned .badge { background: var(--forest); border: 0; color: var(--bone); }
+.stamp .s-go { text-decoration: underline; text-underline-offset: 3px; }
+.todo .box { border: 2px solid var(--ctl); border-radius: 9px; background: #fbf8f1; }
+.todo.done .box { background: var(--forest); border-color: var(--forest); }
+.badge { background: var(--sand-2); border: 0; color: var(--forest); }
+.day summary { border-radius: 18px; }
+.day-no { color: var(--muted); }
+
+/* ---- last roundings: small boxed items become pills, captions in the muted ink ---- */
+.stat { border-radius: 999px; }
+.trip-code b, .gp-code b, code.trip-code, .db-trip code, .ga-code code, #gcode { border-radius: 999px; }
+.gp-glance dt, dl dt, .gp-row dt, .gp-k { color: var(--muted); }
+.stats .stat, .gp-stats .stat { border-color: var(--ctl); }
+.hero .stat { border-color: rgba(243, 234, 217, .55); }
+
+/* ---- animal checklist ---- */
+.wl-score .wl-ring::before { background: var(--bone); }
+.wl-badge { border-radius: 20px; border: 2px dashed var(--ctl); }
+.wl-badge.full { background: var(--forest); border: 0; }
+.wl-chip { border: 0; border-radius: 999px; background: #fbf8f1; box-shadow: inset 0 0 0 2px var(--ctl); padding: 8px 18px; }
+.wl-chip.on { background: var(--ink); box-shadow: none; color: var(--bone); }
+@media (hover: hover) and (pointer: fine) { .wl-chip:not(.on):hover { background: var(--sun); box-shadow: none; } }
+.wl-addpop { border: 0; border-radius: 20px; box-shadow: 0 18px 44px rgba(29, 58, 43, .28); }
+.wl-addpop button { border-radius: 12px; }
+.wl-btn { border: 0; border-radius: 24px; background: #fbf8f1; box-shadow: inset 0 0 0 2px var(--sand-2); }
+.wl-card.seen .wl-btn { border: 0; box-shadow: inset 0 0 0 2px var(--ink); background: #fbf8f1; }
+.wl-stamp { background: var(--forest); }
+.wl-med { background: var(--sand-2); color: #7a705f; --wl-d: var(--sand-2); }
+.wl-card.seen .wl-med { background: var(--sun); color: var(--ink); --wl-d: var(--sun); }
+.wl-day.on { background: var(--ink); border-color: var(--ink); }
+.wl-custom input { border-color: var(--ctl); border-radius: 14px; background: #fbf8f1; }
+.wl-r.r3 i { background: var(--sun); } .wl-r i { background: var(--sand-2); }
+.wl-r.r1 i:nth-child(1), .wl-r.r2 i:nth-child(-n+2) { background: var(--forest); }
+
+/* menu dot: sits inside the pill, never on its edge */
+.sidebar-nav a { position: relative; }
+.sidebar-nav .nav-dot { right: 18px; }
+.sidebar-nav a.active .nav-dot { background: var(--ink); box-shadow: 0 0 0 3px rgba(29, 58, 43, .18); }
+
+/* itinerary: done / today */
+.day-flag { text-transform: none; letter-spacing: 0; font-size: .8125rem; font-weight: 600; }
+.day-flag.done { background: var(--forest); color: var(--bone); }
+.day-flag.now { background: var(--sun); color: var(--ink); }
+.day.past::before { background-color: var(--forest); border-color: var(--forest); }
+.day.today, .day.today[open] { box-shadow: inset 0 0 0 2px var(--sun); }
+.day.today::before { background: var(--sun); border-color: var(--ink); box-shadow: 0 0 0 5px rgba(242, 169, 0, .35); }
+
+/* readiness bars: the percentage is bold and dark so it reads at a glance */
+.tb-p { font-size: .875rem; font-weight: 700; color: var(--ink); }
+.tb-row { grid-template-columns: 16px minmax(0, 1fr) 44px; }
+.tb.lab .tb-row { grid-template-columns: 16px 78px minmax(0, 1fr) 44px; }
+
+/* travel eSIM card: the card is a light bone panel in this look, so its text is ink (it stays white only on the dark card of the old look) */
+.esim h3 { color: var(--ink); }
+.esim p { color: var(--ink); opacity: .78; }
+
+/* ---- admin dashboard (new look): soft bone topic cards, the open one in sun orange ---- */
+.dcard { background: var(--bone); border: 0; border-radius: 22px; color: var(--ink); padding: 18px 46px 18px 20px; }
+.dcard[aria-expanded="true"] { background: var(--sun); }
+.dcard:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.dc-l { font-weight: 700; font-size: .9375rem; }
+.dc-big { font-weight: 700; }
+.dc-of, .dc-s { color: var(--muted); }
+.dcard[aria-expanded="true"] .dc-of, .dcard[aria-expanded="true"] .dc-s { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .dcard:hover { background: #fbf5e9; } .dcard[aria-expanded="true"]:hover { background: var(--sun); } }
+.yr button { border: 0; border-radius: 50%; background: var(--bone); }
+.dash-edit { border: 0; border-radius: 22px; background: var(--bone); }
+.dp-head h2 { font-weight: 400; }
+
+/* ---- sign-in pages: same sentence case and sun button as the rest of the new look ---- */
+.login-pane :is([class], button, label, a, b, small) { text-transform: none; letter-spacing: 0; }
+.login-pane .btn.green { background: var(--sun); color: var(--ink); }
+.login-pane .field label { font-size: .875rem; font-weight: 700; color: var(--muted); }
+
+/* ---- keyboard focus: the sun ring is only 1.3:1 on sand and bone, so on light surfaces the ring is ink (sun stays on dark ones) ---- */
+main :focus-visible, .login-pane :focus-visible, .dlg :focus-visible, .savebar :focus-visible, .legal-head :focus-visible { outline-color: var(--ink); }
+.hero :focus-visible, .count :focus-visible { outline-color: var(--sun); }
