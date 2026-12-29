@@ -463,7 +463,7 @@ function guideTick(b, todo) { return !!(todo && todo.__bk && todo.__bk[bookingKe
 function bookingOk(b, todo) { return b.status === 'confirmed' || guideTick(b, todo); }
 function readiness(t, todo) {
   var pay = t.price ? Math.min(1, paidSum(t) / t.price) : 0;
-  var bk = t.bookings.length ? t.bookings.filter(function (b) { return b.status === 'confirmed'; }).length / t.bookings.length : 0;
+  var bk = t.bookings.length ? t.bookings.filter(function (b) { return bookingOk(b, todo); }).length / t.bookings.length : 0;
   var ts = todoStats(t, todo), td = ts.total ? ts.done / ts.total : 0;
   return { pay: pay, book: bk, todo: td, total: Math.round(((pay + bk + td) / 3) * 100) };
 }
@@ -483,7 +483,7 @@ function stamps(trip, todo) {
   var stays = trip.bookings.filter(function (b) { return b.kind === 'stay'; });
   return [
     { key: 'deposit', icon: 'star', label: t('Deposit paid'), on: paidSum(trip) > 0 },
-    { key: 'stays', icon: 'bed', label: t('Stays confirmed'), on: stays.length > 0 && stays.every(function (b) { return b.status === 'confirmed'; }) },
+    { key: 'stays', icon: 'bed', label: t('Stays confirmed'), on: stays.length > 0 && stays.every(function (b) { return bookingOk(b, todo); }) },
     { key: 'docs', icon: 'doc', label: t('Documents ready'), on: docsDone },
     { key: 'ready', icon: 'flag', label: t('Ready to go'), on: r.total === 100 }
   ];

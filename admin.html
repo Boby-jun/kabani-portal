@@ -11,17 +11,18 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="theme-fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261223d">
-  <link rel="stylesheet" href="theme.css?v=1798571885">
+  <link rel="stylesheet" href="portal.css?v=20261228h">
+  <link rel="stylesheet" href="theme.css?v=1798572114">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
   <div class="sidebar-backdrop"></div>
   <aside class="sidebar" id="site-menu">
     <button class="sidebar-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
-    <a class="sidebar-logo" href="#trips">Kabani <span>Safaris</span></a>
+    <a class="sidebar-logo" href="dashboard.html">Kabani <span>Safaris</span></a>
     <div class="sidebar-sub">Admin</div>
     <nav class="sidebar-nav" id="nav">
+      <a href="dashboard.html">Dashboard</a>
       <a href="#trips">Client trips</a>
       <a href="guide-trips.html">Guide trips</a>
       <div class="nav-trip" id="trip-menu" hidden>
@@ -32,11 +33,13 @@
         <div class="nav-trip-list" id="trip-menu-list" hidden>
           <a href="#client">Client and trip</a>
           <a href="#guide-sec">Tour guide</a>
+          <a href="#guide-tasks">Guide to-do list</a>
           <a href="#days">Itinerary days</a>
           <a href="#money">Price and payments</a>
           <a href="#bookings">Bookings</a>
           <a href="#progress">Client checklist</a>
           <a href="#updates">Updates</a>
+          <a href="#guide-updates">Guide updates</a>
           <a href="#translations">Translations</a>
           <a href="#output">Languages and invite</a>
         </div>
@@ -46,7 +49,7 @@
       <a href="todo.html">To-do</a>
     </nav>
     <a class="sidebar-web" href="https://kabanisafaris.com" data-icon="arrow-left">Back to website</a>
-    <div class="sidebar-foot">Signed in as admin<br><span id="who"></span><br><a href="index.html" data-signout>Sign out</a></div>
+    <div class="sidebar-foot">Signed in as admin<br><span id="who"></span><br><button type="button" class="linkish" id="pw-open">Set admin password</button><br><button type="button" class="linkish" id="bk-open">Download backup</button><br><a href="index.html" data-signout>Sign out</a></div>
   </aside>
 
   <main>
@@ -64,7 +67,7 @@
               <select id="q-ready"><option value="any">Any</option><option value="attn">Needs attention</option><option value="lt50">Under 50%</option><option value="mid">50% to 99%</option><option value="full">Ready (100%)</option></select></div>
           </div>
           <div class="filter-foot"><span class="todo-count" id="f-count" aria-live="polite"></span><span class="legend" aria-label="Readiness colours"><span class="lg t-pay" data-icon="wallet">Payments</span><span class="lg t-book" data-icon="bed">Bookings</span><span class="lg t-todo" data-icon="list">Checklist</span></span><button class="btn ghost small" type="button" id="f-clear">Clear filters</button></div>
-          <div class="table-wrap">
+          <div class="table-wrap trips-wrap">
             <table class="table">
               <thead><tr><th>Client</th><th>Trip</th><th>Departure</th><th>Readiness</th><th>Deadlines</th><th><span class="sr">Actions</span></th></tr></thead>
               <tbody id="trip-rows"></tbody>
@@ -86,6 +89,16 @@
             <div class="field"><label for="f-phone">Sign-in phone (optional)</label><span id="f-phone-wrap"></span></div>
             <div class="field"><label for="f-title">Trip title</label><input id="f-title"></div>
             <div class="field"><label for="f-start">Departure (first day)</label><input id="f-start" type="date"></div>
+            <div class="field"><label for="f-code">Trip code</label><input id="f-code" autocapitalize="characters" spellcheck="false" placeholder="KB-0001-UG-IND"><small class="fine" id="f-code-h" style="margin-top:0"></small></div>
+            <div class="field ms" id="f-country-box"><span class="ms-l">Country</span><button type="button" class="ms-btn" id="f-country-btn" aria-haspopup="true" aria-expanded="false"><span id="f-country-t">Choose</span><i class="db-chev" aria-hidden="true"></i></button><div class="ms-pop" id="f-country-pop" hidden></div><small class="fine" style="margin-top:0">Used in the trip code. Two or more countries show as MC.</small></div>
+            <div class="field"><span class="lbl" id="f-trav-l">Number of travellers</span>
+              <div class="stepper" role="group" aria-labelledby="f-trav-l">
+                <button type="button" class="step" id="f-trav-minus" aria-label="One traveller fewer">&minus;</button>
+                <b class="step-n" id="f-trav-n" aria-live="polite">1</b>
+                <button type="button" class="step" id="f-trav-plus" aria-label="One traveller more">+</button>
+                <input id="f-trav" type="hidden" value="1">
+              </div>
+              <small class="fine">1 = "About yourself". 2 or more = "About your group", with one card per person (Client 1, Client 2&hellip;).</small></div>
           </div>
           <div class="field"><label for="f-sub">One-line summary</label><input id="f-sub"></div>
           <p class="hint" style="margin-top:0">Clients sign in only with a one-time code sent to their email address. They see only the trip whose email address matches. The phone number is for you to reach them and is not used to sign in.</p>
@@ -107,8 +120,16 @@
             <div class="field"><label for="g-ig">Guide's Instagram</label><input id="g-ig" inputmode="url" autocapitalize="none" autocomplete="off" placeholder="instagram.com/username"></div>
           </div>
           <label class="check"><input type="checkbox" id="g-share"> Introduce the guide and the client to each other</label>
-          <p class="hint"><a id="g-see" href="guide.html" target="_blank" rel="noopener">Open the guide's view of this trip</a>. The guide always sees the trip, the client's flight, food and preference answers. Never a price or a payment. When the box above is ticked, the client sees the guide's contact details and the guide sees the client's phone number and email, at the same moment.</p>
           <p class="hint" id="g-hint"></p>
+          <p class="hint"><a id="g-see" href="guide.html" target="_blank" rel="noopener">Open the guide's view of this trip</a> (first draft). The guide always sees the trip, the client's flight, food and preference answers, and the guide tasks below. Never a price or a payment. When the box above is ticked, the client sees the guide's contact details and the guide sees the client's phone number and email, at the same moment.</p>
+        </div>
+      </section>
+
+      <section id="guide-tasks">
+        <div class="sec-head"><h2>To-do list for the guide</h2><p class="lede">The guide has two lists. The first is this trip's bookings (see Bookings above): when the guide ticks one, your client sees it as confirmed. The second is this to-do list. It fills in by itself for every trip with a guide, and dates counted from the departure move when you change the departure date. Type your own date to fix one. Edit, remove or add tasks as you like; you see the guide's ticks here.</p></div>
+        <div class="card">
+          <div id="gt-rows"></div>
+          <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:14px"><button class="btn ghost small" type="button" id="gt-add" data-icon="plus">Add a task</button><button class="btn ghost small" type="button" id="gt-usual">Add the usual tasks</button></div>
         </div>
       </section>
 
@@ -157,6 +178,14 @@
         <div class="card">
           <div class="field"><label for="u-new">Add an update</label><div class="wa-row"><input id="u-new" autocomplete="off" placeholder="For example: Your lodge in Akagera is confirmed"><button class="btn small" type="button" id="u-add">Add</button></div></div>
           <ol class="upd-list upd-admin" id="u-list"></ol>
+        </div>
+      </section>
+
+      <section id="guide-updates">
+        <div class="sec-head"><h2>Updates for the guide</h2><p class="lede">The same idea, for the tour guide: when you save a change to the itinerary, the departure date, the number of travellers, a confirmed booking or the guide tasks, a dated line is added by itself. The guide reads them under "Last updates" in the guide portal. Nothing about the price or payments is ever added here. Add a line of your own if you wish.</p></div>
+        <div class="card">
+          <div class="field"><label for="gu-new">Add an update</label><div class="wa-row"><input id="gu-new" autocomplete="off" placeholder="For example: The client prefers a quiet lodge room"><button class="btn small" type="button" id="gu-add">Add</button></div></div>
+          <ol class="upd-list upd-admin" id="gu-list"></ol>
         </div>
       </section>
 
@@ -218,10 +247,22 @@
     </form>
   </dialog>
 
+  <dialog id="pw" class="dlg" aria-labelledby="pw-h">
+    <form id="pw-form" autocomplete="on">
+      <h3 id="pw-h">Admin password</h3>
+      <p class="hint" style="margin-top:4px">With a password you can sign in at <b>admin-login.html</b> without waiting for an email code. Clients keep using the email code. Use a long, unique password from your password manager.</p>
+      <input type="email" name="username" autocomplete="username" value="" hidden>
+      <div class="field"><label for="pw-new">New password (at least 12 characters)</label><input id="pw-new" type="password" autocomplete="new-password" minlength="12" required></div>
+      <div class="field"><label for="pw-new2">Type it again</label><input id="pw-new2" type="password" autocomplete="new-password" minlength="12" required></div>
+      <p class="msg" id="pw-msg" role="status" aria-live="polite"></p>
+      <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost small" type="button" id="pw-cancel">Cancel</button><button class="btn green small" type="submit" id="pw-save">Save password</button></div>
+    </form>
+  </dialog>
+
   <script src="vendor/supabase.js"></script>
   <script src="config.js?v=20261117a"></script>
-  <script src="i18n.js?v=20261223d"></script>
-  <script src="portal.js?v=20261223d"></script>
+  <script src="i18n.js?v=20261224i"></script>
+  <script src="portal.js?v=20261224i"></script>
   <script src="finance.js?v=20261209a"></script>
   <script>
   portalStart('admin').then(function () { return financeLoad(); }).then(function () {
@@ -243,7 +284,7 @@
     }
     function passes(x) {
       var qc = $('q-client').value.trim().toLowerCase(), qt = $('q-trip').value.trim().toLowerCase(), dep = $('q-dep').value, rd = $('q-ready').value;
-      if (qc && x.t.clientName.toLowerCase().indexOf(qc) < 0) return false;
+      if (qc && (x.t.clientName + ' ' + (x.t.code || '')).toLowerCase().indexOf(qc) < 0) return false;
       if (qt && x.t.title.toLowerCase().indexOf(qt) < 0) return false;
       if (dep === 'past' && x.du >= 0) return false;
       if (dep !== 'any' && dep !== 'past' && (x.du < 0 || x.du > +dep)) return false;
@@ -259,11 +300,11 @@
         var t = x.t, open = editorOpen && x.id === trip.id;
         var late = x.al.filter(function (a) { return a.s.level === 'late'; }).length, soon = x.al.length - late;
         var when = x.du < 0 ? 'Departed' : x.du === 0 ? 'Today' : 'In ' + plural(x.du, 'day');
-        return '<tr' + (open ? ' class="is-open"' : '') + '><td><b style="font-weight:500">' + esc(t.clientName) + '</b></td><td>' + esc(t.title) + '</td>' +
+        return '<tr' + (open ? ' class="is-open"' : '') + '><td><b style="font-weight:500">' + esc(t.clientName) + '</b>' + (t.code ? '<small class="sub code">' + esc(t.code) + '</small>' + (guideCode(t) ? '<small class="sub code">' + esc(guideCode(t)) + '</small>' : '') : '') + '</td><td>' + esc(t.title) + '</td>' +
           '<td>' + (t.start ? fmt(parseISO(t.start), shortDate) : 'No date') + '<small class="sub">' + when + '</small></td>' +
           '<td><div class="rd"><b class="rd-total" title="Overall readiness">' + x.r + '%</b>' + topicBars(x.rd, false) + '</div></td>' +
           '<td class="dl">' + ((late || soon) ? '<div class="dl-chips">' + (late ? '<span class="chip late"><i class="dot"></i>' + late + ' late</span>' : '') + (soon ? '<span class="chip soon"><i class="dot"></i>' + soon + ' soon</span>' : '') + '</div>' : '') + '</td>' +
-          '<td><span class="row"><button type="button" class="btn small' + (open ? ' green' : ' ghost') + '" data-edit="' + x.id + '" aria-expanded="' + open + '">' + (open ? 'Close' : 'Edit') + '</button><a class="btn small ghost" href="payments.html?trip=' + x.id + '&tab=out">Payments</a><a class="btn small ghost" href="trip.html?trip=' + x.id + '">View as client</a>' + (t.guide && t.guide.guideId ? '<a class="btn small ghost" href="guide.html?guide=' + encodeURIComponent(t.guide.guideId) + '&trip=' + x.id + '">View as guide</a>' : '') + '</span></td></tr>';
+          '<td><span class="row trip-acts"><button type="button" class="btn small' + (open ? ' green' : ' ghost') + '" data-edit="' + x.id + '" aria-expanded="' + open + '">' + (open ? 'Close' : 'Edit') + '</button><a class="btn small ghost" href="payments.html?trip=' + x.id + '&tab=out">Payments</a><a class="btn small ghost" href="trip.html?trip=' + x.id + '">View as client</a>' + (t.guide && t.guide.guideId ? '<a class="btn small ghost" href="guide.html?guide=' + encodeURIComponent(t.guide.guideId) + '&trip=' + x.id + '">View as guide</a>' : '') + '</span></td></tr>';
       }).join('') : '<tr><td colspan="6" class="empty">No trips match these filters.</td></tr>';
       $('f-count').textContent = shown.length === rows.length ? plural(rows.length, 'trip') : shown.length + ' of ' + plural(rows.length, 'trip');
     }
@@ -284,7 +325,7 @@
     /* the trip's sections live in one dropdown, so the side menu never needs to scroll */
     function tripMenu(open) { $('trip-menu-list').hidden = !open; $('trip-menu-btn').setAttribute('aria-expanded', open ? 'true' : 'false'); }
     /* All trips (and the logo) take you back to the plain list: the open trip closes and the trip menu goes away */
-    [].forEach.call(document.querySelectorAll('.sidebar-logo, #nav > a[href="#trips"]'), function (a) {
+    [].forEach.call(document.querySelectorAll('#nav > a[href="#trips"]'), function (a) {
       a.addEventListener('click', function (e) { e.preventDefault(); if (editorOpen) closeEditor(); else $('trips').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     });
     $('trip-menu-btn').addEventListener('click', function () { tripMenu($('trip-menu-list').hidden); });
@@ -357,7 +398,7 @@
       trip.guide = trip.guide || {};
       var g = trip.guide, c = r.contact || {};
       g.guideId = r.id; g.name = gName(r); g.base = r.base || ''; g.languages = (r.languages || []).slice(); g.whatsapp = gWhats(r); g.email = c.email || ''; g.instagram = c.instagram || '';
-      fillGuide(); closePick(); $('g-pick').focus(); mark(); toast('Guide details filled in from the Database.');
+      fillGuide(); renderGT(); paintCodes(); closePick(); $('g-pick').focus(); mark(); toast('Guide details filled in from the Database.');
     });
     function fillGuide() {
       var g = trip.guide || {}, db = g.guideId && FIN.guides && FIN.guides[g.guideId];
@@ -403,6 +444,25 @@
       Object.keys(ib).forEach(function (id) { if (!(id in ia) && ib[id]) out.push('New item in your checklist: ' + ib[id] + '.'); });
       return out;
     }
+    /* what the guide sees under "Last updates": never prices or payments */
+    function describeGuideChanges(a, b) {
+      var out = [], ad = a.days || [], bd = b.days || [];
+      bd.forEach(function (d, i) {
+        var o = ad[i];
+        if (!o) out.push('Day ' + (i + 1) + ' was added' + (d.title || d.place ? ': ' + (d.title || d.place) : '') + '.');
+        else if (['title', 'place', 'desc', 'stay', 'meals'].some(function (k) { return (o[k] || '') !== (d[k] || ''); })) out.push('Day ' + (i + 1) + (d.place ? ' (' + d.place + ')' : '') + ' was updated.');
+      });
+      if (ad.length > bd.length) out.push('A day was removed from the itinerary.');
+      if ((a.start || '') !== (b.start || '') && b.start) out.push('The departure date is now ' + dFmt(b.start + 'T12:00:00') + '.');
+      if ((+a.travellers || 1) !== (+b.travellers || 1)) out.push('The number of travellers is now ' + (+b.travellers || 1) + '.');
+      (b.bookings || []).forEach(function (x) { var o = (a.bookings || []).filter(function (y) { return y.name === x.name; })[0]; if (x.status === 'confirmed' && !(o && o.status === 'confirmed')) out.push('Confirmed: ' + x.name + '.'); });
+      var ga = a.guide || {}, gb = b.guide || {};
+      if (gb.share && !ga.share) out.push('You and the client can now contact each other. Their phone number and email are in "Client contact".');
+      var ta = {}; guideTasksOf(a).forEach(function (k) { ta[k.id] = k; });
+      guideTasksOf(b).forEach(function (k) { var o = ta[k.id]; if (!o) out.push('New task: ' + k.title + '.'); else if (o.rel ? false : (o.due || '') !== (k.due || '') && k.due) out.push('New due date for "' + k.title + '": ' + dFmt(k.due + 'T12:00:00') + '.'); });
+      if (JSON.stringify([a.included, a.excluded]) !== JSON.stringify([b.included, b.excluded])) out.push('What is included in the trip was updated.');
+      return out;
+    }
     function addUpdate(list, text) {
       var day = new Date().toISOString().slice(0, 10);
       if (list.some(function (u) { return u.text === text && String(u.date).slice(0, 10) === day; })) return list;
@@ -421,21 +481,86 @@
       var b = e.target.closest('[data-urm]'); if (!b) return;
       var id = b.closest('li').getAttribute('data-uid'); trip.updates = (trip.updates || []).filter(function (u) { return u.id !== id; }); renderUpdates(); mark();
     });
+    function renderGU() {
+      var ups = (trip.guideUpdates || []).slice().sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); });
+      $('gu-list').innerHTML = ups.length ? ups.map(function (u) { return '<li data-uid="' + esc(u.id) + '"><span class="upd-date">' + esc(dFmt(u.date)) + '</span><span class="upd-text">' + esc(u.text) + '</span><button type="button" class="btn ghost small" data-urm aria-label="Remove this update">Remove</button></li>'; }).join('') : '<li class="upd-empty">Nothing yet.</li>';
+    }
+    $('gu-add').addEventListener('click', function () {
+      var v = String($('gu-new').value || '').trim(); if (!v) { $('gu-new').focus(); return; }
+      trip.guideUpdates = addUpdate(trip.guideUpdates || [], v); $('gu-new').value = ''; renderGU(); mark();
+    });
+    $('gu-new').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('gu-add').click(); } });
+    $('gu-list').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-urm]'); if (!b) return;
+      var id = b.closest('li').getAttribute('data-uid'); trip.guideUpdates = (trip.guideUpdates || []).filter(function (u) { return u.id !== id; }); renderGU(); mark();
+    });
+    /* ---------- tasks for the guide ---------- */
+    function renderGT() {
+      if (!Array.isArray(trip.guideTasks) && guideTasksOf(trip).length) trip.guideTasks = clone(GUIDE_TASKS_DEFAULT);
+      var done = (DB.todos[trip.id] || {}).__gt || {}, rows = trip.guideTasks || [];
+      $('gt-rows').innerHTML = rows.length ? rows.map(function (k, i) {
+        return '<div class="gt-row" data-i="' + i + '"><textarea data-gk="title" rows="2" aria-label="Task ' + (i + 1) + '">' + esc(k.title) + '</textarea><div class="gt-due"><input data-gk="due" type="date" aria-label="Due date for task ' + (i + 1) + '" value="' + esc(taskDue(trip, k)) + '">' + (k.rel ? '<small>' + esc(taskWhen(k)) + '</small>' : '<small>Fixed date</small>') + '</div><span class="chip gt-state' + (done[k.id] ? ' ok' : '') + '">' + (done[k.id] ? 'Done' : 'Open') + '</span><button type="button" class="btn ghost small" data-grm aria-label="Remove task ' + (i + 1) + '">Remove</button></div>';
+      }).join('') : '<p class="hint" style="margin:0">No tasks yet. Add your own, or start from the usual list.</p>';
+      if (rows.length) $('gt-rows').insertAdjacentHTML('afterbegin', '<div class="gt-head" aria-hidden="true"><span>Task</span><span>Due</span><span>Status</span><span></span></div>');
+    }
+    function newTask(title) { return { id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: title || '', due: '' }; }
+    $('gt-add').addEventListener('click', function () { trip.guideTasks = (trip.guideTasks || []).concat([newTask('')]); renderGT(); mark(); var r = $('gt-rows').querySelectorAll('[data-gk=title]'); if (r.length) r[r.length - 1].focus(); });
+    $('gt-usual').addEventListener('click', function () {
+      var have = (trip.guideTasks || []).map(function (k) { return k.id; });
+      trip.guideTasks = (trip.guideTasks || []).concat(clone(GUIDE_TASKS_DEFAULT).filter(function (x) { return have.indexOf(x.id) < 0; })); renderGT(); mark();
+    });
+    $('gt-rows').addEventListener('input', function (e) { var r = e.target.closest('.gt-row'); if (!r || !e.target.dataset.gk) return; var k = trip.guideTasks[+r.dataset.i]; k[e.target.dataset.gk] = e.target.value; if (e.target.dataset.gk === 'due') delete k.rel; mark(); });
+    $('gt-rows').addEventListener('click', function (e) { var b = e.target.closest('[data-grm]'); if (!b) return; trip.guideTasks.splice(+b.closest('.gt-row').dataset.i, 1); renderGT(); mark(); });
     function fillFields() {
-      fillGuide(); renderUpdates();
+      fillGuide(); renderUpdates(); renderGU(); renderGT();
       $('g-see').href = 'guide.html?trip=' + encodeURIComponent(trip.id || '') + (trip.guide && trip.guide.guideId ? '&guide=' + encodeURIComponent(trip.guide.guideId) : '');
       Object.keys(map).forEach(function (id) { $(id).value = trip[map[id]] || ''; });
-      $('f-phone-wrap').innerHTML = phoneFieldHtml('f-phone', trip.phone || ''); $('f-phone').addEventListener('input', setPhone); $('f-phone-cc').addEventListener('input', setPhone); $('f-price').value = trip.price;
+      if (!Array.isArray(trip.countryList)) trip.countryList = guessCountries(trip);
+      $('f-code').value = trip.code || ''; paintCountry(); paintCodes(); setCountryBtn(false);
+      $('f-phone-wrap').innerHTML = phoneFieldHtml('f-phone', trip.phone || ''); $('f-phone').addEventListener('input', setPhone); $('f-phone-cc').addEventListener('input', setPhone); $('f-trav').value = trip.travellers || 1; paintTrav(); $('f-price').value = trip.price;
       $('f-finaldays').value = finalDays(trip); $('f-warndays').value = finalWarn(trip);
     }
     Object.keys(map).forEach(function (id) {
       $(id).addEventListener('input', function () {
         trip[map[id]] = this.value;
-        if (id === 'f-start') { syncFinal(); ruleHints(); renderLive(); }
+        if (id === 'f-start') { syncFinal(); ruleHints(); renderLive(); renderGT(); }
         mark();
       });
     });
+    var CODE_HINT = 'The number never changes, even if you move the departure.';
+    function paintCodes() {
+      var h = $('f-code-h'), gc = guideCode(trip), clash = trip.code && codeTaken(trip.code, trip.id);
+      h.textContent = clash ? 'Another trip already has this number. Choose a different code.' : CODE_HINT + (gc ? ' Your guide sees it as ' + gc + '.' : ''); h.style.color = clash ? 'var(--alert-dark)' : '';
+    }
+    function paintCountry() {
+      var l = trip.countryList || [];
+      $('f-country-t').textContent = !l.length ? 'Choose' : l.length <= 2 ? l.join(', ') : l.length + ' selected';
+      $('f-country-pop').innerHTML = COUNTRIES.map(function (c) { return '<label class="ms-o"><input type="checkbox" data-country value="' + c[0] + '"' + (l.indexOf(c[0]) >= 0 ? ' checked' : '') + '><span class="ms-sq" aria-hidden="true"></span><span class="ms-t">' + c[0] + '<small>' + c[1] + '</small></span></label>'; }).join('');
+    }
+    function setCountryBtn(open) { $('f-country-btn').setAttribute('aria-expanded', String(open)); $('f-country-pop').hidden = !open; }
+    $('f-country-btn').addEventListener('click', function (e) { e.stopPropagation(); setCountryBtn($('f-country-pop').hidden); });
+    $('f-country-pop').addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function () { setCountryBtn(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('f-country-pop').hidden) { setCountryBtn(false); $('f-country-btn').focus(); } });
+    $('f-country-pop').addEventListener('change', function () {
+      trip.countryList = [].map.call($('f-country-pop').querySelectorAll('[data-country]:checked'), function (c) { return c.value; });
+      if (trip.code && !trip.codeManual) { trip.code = makeCode(trip); $('f-code').value = trip.code; }
+      paintCountry(); paintCodes(); mark();
+    });
+    $('f-code').addEventListener('input', function () {
+      trip.code = normCode(this.value); trip.codeManual = true; paintCodes(); mark();
+    });
+    $('f-code').addEventListener('blur', function () { this.value = trip.code || ''; });
     function setPhone() { trip.phone = phoneJoin($('f-phone-cc').value, $('f-phone').value); mark(); }
+    function paintTrav() {
+      var n = Math.max(1, Math.min(30, Math.floor(+$('f-trav').value) || 1));
+      $('f-trav-n').textContent = n;
+      $('f-trav-minus').disabled = n <= 1; $('f-trav-plus').disabled = n >= 30;
+    }
+    $('f-trav').addEventListener('input', function () { var n = Math.floor(+this.value); trip.travellers = n >= 1 ? Math.min(n, 30) : 1; paintTrav(); mark(); });
+    [['f-trav-minus', -1], ['f-trav-plus', 1]].forEach(function (p) {
+      $(p[0]).addEventListener('click', function () { var n = Math.max(1, Math.min(30, (Math.floor(+$('f-trav').value) || 1) + p[1])); $('f-trav').value = n; $('f-trav').dispatchEvent(new Event('input')); });
+    });
     $('f-price').addEventListener('input', function () { trip.price = +this.value || 0; syncFinal(); renderLive(); mark(); });
     $('f-finaldays').addEventListener('input', function () { trip.finalDueDays = this.value === '' ? 14 : +this.value; syncFinal(); renderLive(); mark(); });
     $('f-warndays').addEventListener('input', function () { trip.finalWarnDays = this.value === '' ? 20 : +this.value; syncFinal(); renderLive(); mark(); });
@@ -537,6 +662,37 @@
       });
     });
     $('rc-cancel').addEventListener('click', function () { $('rc').close(); });
+    /* manual backup: every admin table in one file. Contains client data, so it is for Rafael only. */
+    $('bk-open').addEventListener('click', function () {
+      if (!confirm('This file holds all client data in plain text. Save it somewhere private, such as your password manager, and never send it by email. Download it now?')) return;
+      var tables = ['admins', 'trips', 'trip_progress', 'guides', 'trip_costs', 'receipt_log', 'admin_todos', 'cost_items'];
+      Promise.all(tables.map(function (t) { return sb.from(t).select('*').then(function (r) { return { t: t, r: r }; }); })).then(function (rs) {
+        var out = { taken_at: new Date().toISOString(), tables: {} }, bad = [];
+        rs.forEach(function (x) { if (x.r.error) bad.push(x.t); else out.tables[x.t] = x.r.data || []; });
+        if (bad.length) { toast('Could not read: ' + bad.join(', ') + '. No file was saved.'); return; }
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
+        a.download = 'kabani-backup-' + out.taken_at.slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+        toast('Backup downloaded. Keep the file private.');
+      });
+    });
+    /* admin password: set once here, then sign in with it at admin-login.html */
+    function pwMsg(t) { $('pw-msg').textContent = t; }
+    $('pw-open').addEventListener('click', function () { $('pw-form').reset(); pwMsg(''); $('pw-form').elements.username.value = DB.email || ''; $('pw').showModal(); $('pw-new').focus(); });
+    $('pw-cancel').addEventListener('click', function () { $('pw').close(); });
+    $('pw-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var a = $('pw-new').value, b = $('pw-new2').value;
+      if (a.length < 12) { pwMsg('Please use at least 12 characters.'); return; }
+      if (a !== b) { pwMsg('The two passwords do not match.'); return; }
+      $('pw-save').disabled = true; pwMsg('Saving…');
+      sb.auth.updateUser({ password: a }).then(function (r) {
+        $('pw-save').disabled = false;
+        if (r.error) { pwMsg('Could not save: ' + (r.error.message || 'unknown error')); return; }
+        $('pw-form').reset(); pwMsg(''); $('pw').close();
+        toast('Admin password saved. Sign in with it at admin-login.html.');
+      });
+    });
     $('rc-form').addEventListener('submit', function (e) {
       e.preventDefault(); $('rc').close();
       var fin = trip.payments[trip.payments.length - 1], b = document.querySelector('.send-receipt');
@@ -616,6 +772,7 @@
           '<div class="field"><label for="' + x + 'd">Details shown to client</label><input id="' + x + 'd" data-k="detail" value="' + esc(b.detail) + '"></div>' +
           '<div class="field"><label for="' + x + 'k">Type</label><select id="' + x + 'k" data-k="kind"><option value="stay"' + (b.kind === 'stay' ? ' selected' : '') + '>Stay</option><option value="other"' + (b.kind !== 'stay' ? ' selected' : '') + '>Other</option></select></div>' +
           '<label class="check"><input type="checkbox" data-k="status"' + (b.status === 'confirmed' ? ' checked' : '') + '> Confirmed</label>' +
+          (b.status !== 'confirmed' && guideTick(b, DB.todos[trip.id]) ? '<span class="chip ok" title="The guide ticked this booking. The client already sees it as confirmed by the guide.">' + icon('check') + 'Ticked by the guide</span>' : '') +
           '<button type="button" class="icon-btn rm-book" aria-label="Remove ' + esc(b.name) + '">' + icon('x') + '</button></div>';
       }).join('');
     }
@@ -722,19 +879,21 @@
         trip.id = newTrip({ clientName: nm, email: em, title: tt }).id;
         if (!String(trip.firstName || '').trim()) trip.firstName = nm.split(/\s|&/)[0];
       }
+      if (!trip.code) trip.code = makeCode(trip);
+      if (codeTaken(trip.code, trip.id)) { toast('Another trip already has the code ' + trip.code + '. Choose a different one.'); $('f-code').focus(); return; }
       trip.included = clean(trip.included); trip.excluded = clean(trip.excluded);
       trip.bookings = trip.bookings.filter(function (b) { return (b.name || '').trim(); });
       trip.checklist.forEach(function (g) { g.items = g.items.filter(function (i) { return i.dynamic || (i.title || '').trim(); }); });
       applyRules(trip);
-      var prevUps = (trip.updates || []).slice();
-      if (baseline) describeChanges(baseline, trip).reverse().forEach(function (tx) { trip.updates = addUpdate(trip.updates || [], tx); });
+      var prevUps = (trip.updates || []).slice(), prevGU = (trip.guideUpdates || []).slice();
+      if (baseline) { describeChanges(baseline, trip).reverse().forEach(function (tx) { trip.updates = addUpdate(trip.updates || [], tx); }); describeGuideChanges(baseline, trip).reverse().forEach(function (tx) { trip.guideUpdates = addUpdate(trip.guideUpdates || [], tx); }); }
       var fresh = trip.payments.filter(function (p) { return p.paid && savedPaid.indexOf(p.id) < 0; });
       $('dirty').textContent = 'Saving…';
       saveTrip(trip).then(function (ok) {
-        if (!ok) { trip.updates = prevUps; $('dirty').textContent = 'Not saved'; toast('Could not save. Check your connection and try again.'); return; }
+        if (!ok) { trip.updates = prevUps; trip.guideUpdates = prevGU; $('dirty').textContent = 'Not saved'; toast('Could not save. Check your connection and try again.'); return; }
         var wasNew = isNew;
         if (isNew) { isNew = false; $('see').style.display = ''; $('see').href = 'trip.html?trip=' + trip.id; editingText(); try { history.replaceState(null, '', '?trip=' + trip.id); } catch (e) {} setNav(); renderTable(); }
-        dirty = false; $('dirty').textContent = 'Saved'; baseline = clone(trip); renderUpdates();
+        dirty = false; $('dirty').textContent = 'Saved'; baseline = clone(trip); renderUpdates(); renderGU();
         savedPaid = trip.payments.filter(function (p) { return p.paid; }).map(function (p) { return p.id; });
         renderLines(); renderBook(); renderChecklist(); renderPay(); renderTranslations(); renderLive();
         if (wasNew) { toast('Trip created. ' + trip.email + ' can now sign in to the portal.'); return; }
@@ -923,14 +1082,33 @@
     function onScroll() {
       var home = document.querySelector('#nav > a[href="#trips"]'), links = [].slice.call($('trip-menu-list').querySelectorAll('a')), y = window.scrollY + 140, cur = -1;
       if (editorOpen) links.forEach(function (a, i) { var sec = document.querySelector(a.getAttribute('href')); if (sec && sec.offsetTop <= y) cur = i; });
+      if (menuHold >= 0) cur = menuHold; /* a clicked section keeps the highlight while the page glides there */
       home.classList.toggle('active', cur < 0);
       links.forEach(function (a, i) { a.classList.toggle('active', i === cur); });
       $('trip-menu-btn').classList.toggle('active', cur >= 0);
       if (editorOpen) { $('trip-menu-client').textContent = (trip.clientName || '').trim() || 'New trip'; $('trip-menu-sec').textContent = cur >= 0 ? links[cur].textContent : 'Choose a section'; }
     }
-    window.addEventListener('scroll', onScroll, { passive: true });
+    var menuHold = -1, menuSettle;
+    function menuRelease() { menuHold = -1; onScroll(); }
+    $('trip-menu-list').addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a'); if (!a) return;
+      menuHold = [].indexOf.call($('trip-menu-list').querySelectorAll('a'), a); onScroll();
+      clearTimeout(menuSettle); menuSettle = setTimeout(menuRelease, 1500);
+    });
+    window.addEventListener('scroll', function () {
+      if (menuHold < 0) return onScroll();
+      clearTimeout(menuSettle); menuSettle = setTimeout(menuRelease, 140);
+    }, { passive: true });
+    ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { if (menuHold >= 0) { clearTimeout(menuSettle); menuRelease(); } }, { passive: true }); });
 
     /* ---------- start ---------- */
+    var seenNo = {};
+    DB.ids.forEach(function (id) {
+      var t0 = DB.trips[id]; if (!t0) return;
+      var n0 = codeNumber(t0.code), old = !n0 || seenNo[n0];
+      if (old) { if (!Array.isArray(t0.countryList)) t0.countryList = guessCountries(t0); t0.code = makeCode(Object.assign({}, t0, { id: id, code: '' })); saveTrip(t0); n0 = codeNumber(t0.code); }
+      seenNo[n0] = 1;
+    });
     renderTable(); setNav();
     var wanted = new URLSearchParams(location.search).get('trip');
     if (wanted && loadTripById(wanted)) openTrip(wanted);
