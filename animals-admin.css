@@ -1,0 +1,75 @@
+/* Admin > Database > Animal checklist card (animals-admin.js). Uses the Database card look from portal.css. */
+.an-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0 10px; }
+.an-f { min-height: 44px; padding: 0 16px; border: 2px solid var(--ctl, var(--dark)); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
+.an-f b { margin-left: 8px; font-weight: 700; opacity: .75; }
+.an-f[aria-pressed="true"] { background: var(--dark); border-color: var(--dark); color: #fff; }
+.an-f:active { transform: scale(.97); }
+.an-q { flex: 1 1 240px; min-width: 0; min-height: 44px; padding: 8px 14px; border: 2px solid var(--ctl, var(--dark)); border-radius: 14px; background: #fbf8f1; font: inherit; font-size: 16px; }
+.an-count { color: var(--muted); font-size: 14px; }
+.an-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.an-list { list-style: none; margin: 6px 0 0; padding: 0; }
+.an-item .db-toggle { gap: 14px; }
+.an-th { flex: none; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: var(--tan-pale, #e8dfd0); }
+.an-th-empty { display: grid; place-items: center; font-weight: 700; color: var(--muted); border: 2px dashed var(--ctl, rgba(45, 45, 45, .35)); background: transparent; }
+.an-photos { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0 4px; }
+.an-photos figure { margin: 0; text-align: center; font-size: 13px; color: var(--muted); }
+.an-photos img { display: block; width: 96px; height: 96px; margin-bottom: 4px; border-radius: 14px; object-fit: cover; }
+.an-form { display: grid; gap: 14px; margin-top: 14px; max-width: 760px; }
+.an-use { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; cursor: pointer; }
+.an-use input { width: 22px; height: 22px; accent-color: var(--dark); }
+.an-rare { max-width: 280px; }
+.an-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.an-chips legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.an-chk { position: relative; display: inline-flex; }
+.an-chk input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.an-chk span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 2px solid var(--ctl, var(--dark)); border-radius: 999px; font-size: .9375rem; background: transparent; }
+.an-chk input:checked + span { background: var(--dark); border-color: var(--dark); color: #fff; }
+.an-chk input:focus-visible + span { outline: 3px solid var(--ochre, #ffb520); outline-offset: 2px; }
+.an-parks { border-top: 1px solid var(--line); padding-top: 12px; }
+.an-parks summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.an-parks .an-chips { margin-top: 12px; }
+.an-msg { min-height: 1.4em; margin: 0; color: var(--muted); font-size: 14px; }
+@media (max-width: 640px) { .an-th { width: 40px; height: 40px; } .an-item .db-sum { display: block; } }
+
+.an-ph { display: block; padding: 0; border: 0; background: none; border-radius: 14px; cursor: zoom-in; }
+.an-ph:focus-visible { outline: 3px solid var(--ochre, #ffb520); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .an-ph:hover img { filter: brightness(1.08); } }
+
+/* delete a photo: a cross at the top right of each photo (hover or keyboard focus; always shown on touch screens) */
+.an-photos figure { position: relative; }
+.an-del { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 2px solid #fff; border-radius: 50%; background: rgba(34, 34, 30, .82); color: #fff; cursor: pointer; opacity: 0; transition: opacity .15s; }
+.an-del svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; }
+.an-photos figure:hover .an-del, .an-photos figure:focus-within .an-del, .an-del:focus-visible { opacity: 1; }
+.an-del:focus-visible { outline: 3px solid var(--ochre, #ffb520); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .an-del:hover { background: #b3261e; border-color: #b3261e; } }
+@media (hover: none), (pointer: coarse) { .an-del { opacity: 1; width: 44px; height: 44px; top: 2px; right: 2px; } .an-del svg { width: 20px; height: 20px; } }
+.an-dlg { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: calc(100dvh - 32px); overflow: auto; border: 2px solid var(--dark, #222); border-radius: 0; padding: 24px; width: min(440px, calc(100vw - 32px)); background: var(--off-white, #faf7f0); color: var(--ink, #222); box-shadow: 6px 6px 0 var(--dark, #222); }
+.an-dlg::backdrop { background: rgba(20, 22, 18, .6); }
+.an-dlg h3 { margin: 0 0 8px; font-size: 1.25rem; } .an-dlg-p { margin: 0 0 20px; color: var(--muted); }
+.an-dlg-img { margin-bottom: 14px; } .an-dlg-img img { display: block; width: 160px; height: 160px; object-fit: cover; border-radius: 14px; }
+.an-dlg-b { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.an-dlg .btn { min-height: 44px; }
+.an-dlg .btn.an-danger { background: #b3261e; border-color: #b3261e; color: #fff; } .an-dlg .btn.an-danger:hover { background: #8f1d17; border-color: #8f1d17; }
+.an-removed { margin: 12px 0; padding: 12px 16px; border: 2px dashed var(--ctl, rgba(45, 45, 45, .4)); }
+.an-removed summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.an-removed ul { margin: 8px 0; padding-left: 18px; max-height: 220px; overflow: auto; font-size: .875rem; word-break: break-all; }
+.an-removed .row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.an-dlg-k { margin: 12px 0 0; text-align: right; font-size: .8125rem; color: var(--muted); }
+
+/* no box around the animal's row after a photo is deleted (focus is kept there for keyboard users, just not drawn) */
+.an-quiet, .an-quiet:focus, .an-quiet:focus-visible { outline: none !important; box-shadow: none !important; }
+
+/* reorder photos: the first one is the card photo */
+.an-fig { cursor: grab; border-radius: 16px; }
+.an-fig.an-dragging { opacity: .4; }
+.an-fig.an-over { outline: 3px dashed var(--ochre, #ffb520); outline-offset: 3px; }
+.an-fig.first .an-ph img { box-shadow: 0 0 0 3px var(--ochre, #ffb520); }
+.an-first { position: absolute; left: 4px; bottom: 26px; padding: 3px 9px; border-radius: 999px; background: var(--ochre, #ffb520); color: #222; font-size: 12px; font-weight: 700; line-height: 1.3; pointer-events: none; }
+.an-mk { position: absolute; left: 4px; bottom: 26px; min-height: 28px; padding: 3px 10px; border: 0; border-radius: 999px; background: rgba(34, 34, 30, .86); color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; opacity: 0; transition: opacity .15s; }
+.an-fig:hover .an-mk, .an-fig:focus-within .an-mk, .an-mk:focus-visible { opacity: 1; }
+.an-mk:focus-visible { outline: 3px solid var(--ochre, #ffb520); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .an-mk:hover { background: #222; } }
+@media (hover: none), (pointer: coarse) { .an-fig { cursor: default; } .an-mk { opacity: 1; min-height: 44px; padding: 3px 12px; } .an-first { bottom: 30px; } }
+.an-order-hint { margin: 10px 0 0; }
+@media (prefers-reduced-motion: reduce) { .an-mk { transition: none; } }
